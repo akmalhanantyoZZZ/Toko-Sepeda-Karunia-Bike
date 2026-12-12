@@ -17,3 +17,7 @@ Route::get('/beli-aksesori', function () {
 Route::get('/aksesori', function () {
     return view('beli-aksesori');
 });
+
+Route::get('/sewa-sepeda', function () {
+    return view('sewa-sepeda');
+});
