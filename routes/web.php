@@ -9,3 +9,11 @@ Route::get('/', function () {
 Route::get('/beli-sepeda', function () {
     return view('beli-sepeda');
 });
+
+Route::get('/beli-aksesori', function () {
+    return view('beli-aksesori');
+});
+
+Route::get('/aksesori', function () {
+    return view('beli-aksesori');
+});
