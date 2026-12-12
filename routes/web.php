@@ -21,3 +21,7 @@ Route::get('/aksesori', function () {
 Route::get('/sewa-sepeda', function () {
     return view('sewa-sepeda');
 });
+
+Route::get('/servis', function () {
+    return view('servis-sepeda');
+});
