@@ -106,7 +106,7 @@
             <div>
               <h3 class="font-title text-title-md text-charcoal mb-1">Beli Sepeda</h3>
               <p class="font-body text-body-md text-text-secondary mb-3">Pilih sepeda dari katalog lalu kirim pesan otomatis ke WhatsApp admin.</p>
-              <a href="{{ url('/detail-sepeda') }}" class="inline-block px-4 py-2 rounded-md border border-primary-orange text-primary-orange hover:bg-light-orange-tint font-label text-label-sm">Lihat Alur Lengkap</a>
+              <a href="{{ url('/beli-sepeda') }}" class="inline-block px-4 py-2 rounded-md border border-primary-orange text-primary-orange hover:bg-light-orange-tint font-label text-label-sm">Lihat Alur Lengkap</a>
             </div>
           </div>
 
@@ -137,55 +137,63 @@
       </div>
     </section>
 
-    <!-- Katalog Sepeda & Aksesori -->
+    <!-- Katalog Sepeda Dinamis -->
     <section id="katalog" class="max-w-7xl mx-auto px-10 pb-14">
       <div class="flex items-end justify-between mb-6">
         <div>
           <h2 class="font-headline text-headline-lg text-charcoal">Katalog Sepeda &amp; Aksesori</h2>
-          <p class="font-body text-body-md text-text-secondary mt-1">Klik “Beli Sekarang” untuk langsung memilih metode pembayaran di website kami.</p>
+          <p class="font-body text-body-md text-text-secondary mt-1">Klik &ldquo;Beli Sekarang&rdquo; untuk melihat detail dan memilih metode pembayaran di website kami.</p>
         </div>
         <div class="inline-flex rounded-full bg-surface-card border border-border-orange-subtle p-1">
-          <button type="button" class="px-5 py-2 rounded-full bg-primary-orange text-surface-card font-label text-label-md">Sepeda</button>
+          <a href="{{ url('/beli-sepeda') }}" class="px-5 py-2 rounded-full bg-primary-orange text-surface-card font-label text-label-md">Sepeda</a>
           <a href="{{ url('/aksesori') }}" class="px-5 py-2 rounded-full text-charcoal hover:text-primary-orange font-label text-label-md">Aksesori</a>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-6 items-stretch">
-        <article class="bg-surface-card rounded-xl border border-border-orange-subtle hover:border-primary-orange shadow-sm p-5 flex flex-col transition-colors">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAwPUZfhh62yprJ0kOIpdrZqTOepPonMVCoIM2ujAWY5LkOuh9nwgs4x0In8Yypsr80Fp5lJMXLloZ9-Nu4ec8q5HcQP5KWEM-k59lwWtqoOYQ8hFwxFZFAuUZJfUtk9epKtzGsK71r-cRYxsthSwvc5iZokfn7mF6bMgLCKgSWBlRA_p4KXtU-crZ0_p58DGhG-ozcp2-Jw1CxpCostSsDg4k562yuwsGqVZC5JD0cA1Gxi0eyy3TDdA" alt="Polygon Xtrada 7" class="w-full h-52 object-cover rounded-lg bg-surface-warm mb-4">
-          <span class="font-label text-label-sm text-primary-orange">MTB • Ready Stock</span>
-          <h3 class="font-title text-title-lg text-charcoal mt-1">Polygon Xtrada 7</h3>
-          <p class="font-body text-body-md text-text-secondary mt-1 mb-4 line-clamp-2">Frame ALX Alloy, Shimano Deore 1x12 Speed, Fork Suntour XCR 120mm.</p>
-          <p class="font-headline text-headline-md text-primary-orange tabular-nums mt-auto mb-4">Rp 8.450.000</p>
-          <a href="{{ url('/detail-sepeda') }}" class="w-full py-3 px-5 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors">
-            <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
-            <span>Beli Sekarang</span>
-          </a>
-        </article>
+      @php
+        $featuredBikes = $featuredBikes ?? collect();
+        $kategoriLabels = [
+          'mtb' => 'MTB',
+          'road_bike' => 'Road Bike',
+          'folding_bike' => 'Sepeda Lipat',
+          'sepeda_tidak_utuh' => 'Sepeda Tidak Utuh',
+        ];
+      @endphp
 
-        <article class="bg-surface-card rounded-xl border border-border-orange-subtle hover:border-primary-orange shadow-sm p-5 flex flex-col transition-colors">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrASfkDA0Y2YF8f8v2t01MhNJaEqxynL7B-uIY8ukefSoU8yNnILyuH_pJkAoP9cpV5SE2_2cI3vs8AuF5sZQv7HV3NFp0ZZ1uFkD8wqhN8uxffqXfJccz_LAw-T08i1seyGJdaDwK9LoUPfQLRV3rT97TloyOfAfkgdqH5EBwLGGyiOZb86h0ABfDWjv9IgNFn2zQfuDNURY_4YmfdelbneBTsqIzW6M9IHO8E7o5j4ncwhMJIJSukMI9lo" alt="United Stratos S3" class="w-full h-52 object-cover rounded-lg bg-surface-warm mb-4">
-          <span class="font-label text-label-sm text-primary-orange">Road Bike • Ready Stock</span>
-          <h3 class="font-title text-title-lg text-charcoal mt-1">United Stratos S3</h3>
-          <p class="font-body text-body-md text-text-secondary mt-1 mb-4 line-clamp-2">Frame Carbon Aero, Shimano 105 2x11 Speed, Rem Cakram Hidrolik.</p>
-          <p class="font-headline text-headline-md text-primary-orange tabular-nums mt-auto mb-4">Rp 14.200.000</p>
-          <a href="{{ url('/detail-sepeda') }}" class="w-full py-3 px-5 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors">
-            <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
-            <span>Beli Sekarang</span>
-          </a>
-        </article>
-
-        <article class="bg-surface-card rounded-xl border border-border-orange-subtle hover:border-primary-orange shadow-sm p-5 flex flex-col transition-colors">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrD8aAbCnkOVeWOLuSlUKX6rAXDVv7wqXuYaEZPcjvsG0FcTXHDPPYSsLEdJ2_JT_fouo2NlpxEi9P9bb7HWnhJQFBPmx4X7GxA3jKxR1-P6SzqRsvrY8vpDeF_NvnHv8F_NIZKikVj5tLs4RZ9QL_Xw0OmcD70v7e3TPnfQjTY1GjAjWvzIm4heN0qLJvFX5vR3ylS04GJFQ0xAihztsZTfI03B--INr9WViLjCTl63w4NU8PG4RhpGjV-pDbY" alt="Pacific Noris Pro 20" class="w-full h-52 object-cover rounded-lg bg-surface-warm mb-4">
-          <span class="font-label text-label-sm text-primary-orange">Sepeda Lipat • Ready Stock</span>
-          <h3 class="font-title text-title-lg text-charcoal mt-1">Pacific Noris Pro 20&#34;</h3>
-          <p class="font-body text-body-md text-text-secondary mt-1 mb-4 line-clamp-2">Alloy 6061 Folding Frame, Shimano Sora 9 Speed, Ringkas untuk Komuter.</p>
-          <p class="font-headline text-headline-md text-primary-orange tabular-nums mt-auto mb-4">Rp 4.650.000</p>
-          <a href="{{ url('/detail-sepeda') }}" class="w-full py-3 px-5 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors">
-            <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
-            <span>Beli Sekarang</span>
-          </a>
-        </article>
-      </div>
+      @if ($featuredBikes->isEmpty())
+        <div class="bg-surface-card rounded-xl border border-border-orange-subtle p-10 text-center">
+          <span class="material-symbols-outlined text-4xl text-primary-orange mb-2 block">pedal_bike</span>
+          <h3 class="font-title text-title-lg text-charcoal mb-1">Belum ada produk sepeda yang aktif</h3>
+          <p class="font-body text-body-md text-text-secondary">Tambahkan unit sepeda melalui Panel Admin agar tampil di katalog beranda.</p>
+        </div>
+      @else
+        <div class="grid grid-cols-3 gap-6 items-stretch">
+          @foreach ($featuredBikes as $bike)
+            @php
+              $imgPath = $bike->primaryImage?->image_path ?? $bike->gambar;
+              $labelKat = $kategoriLabels[$bike->kategori] ?? ucfirst($bike->kategori);
+            @endphp
+            <article class="bg-surface-card rounded-xl border border-border-orange-subtle hover:border-primary-orange shadow-sm p-5 flex flex-col transition-colors">
+              @if ($imgPath)
+                <img src="{{ asset('storage/' . $imgPath) }}" alt="{{ $bike->nama_produk }}" class="w-full h-52 object-cover rounded-lg bg-surface-warm mb-4">
+              @else
+                <div class="w-full h-52 rounded-lg bg-soft-orange-bg flex items-center justify-center text-primary-orange mb-4">
+                  <span class="material-symbols-outlined text-5xl">pedal_bike</span>
+                </div>
+              @endif
+              <span class="font-label text-label-sm text-primary-orange">
+                {{ $labelKat }} &bull; {{ $bike->stok > 0 ? 'Ready Stock (' . $bike->stok . ')' : 'Stok Habis' }}
+              </span>
+              <h3 class="font-title text-title-lg text-charcoal mt-1">{{ $bike->nama_produk }}</h3>
+              <p class="font-body text-body-md text-text-secondary mt-1 mb-4 line-clamp-2">{{ $bike->deskripsi ?? 'Unit sepeda berkualitas siap gowes dari Karunia Bike Purwokerto.' }}</p>
+              <p class="font-headline text-headline-md text-primary-orange tabular-nums mt-auto mb-4">Rp {{ number_format($bike->harga, 0, ',', '.') }}</p>
+              <a href="{{ route('produk.detail', $bike) }}" class="w-full py-3 px-5 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-md inline-flex items-center justify-center gap-2 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+                <span>Beli Sekarang</span>
+              </a>
+            </article>
+          @endforeach
+        </div>
+      @endif
     </section>
 @endsection

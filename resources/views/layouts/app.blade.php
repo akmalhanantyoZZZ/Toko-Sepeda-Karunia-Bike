@@ -101,7 +101,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface-warm text-charcoal font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<body class="bg-surface-warm text-charcoal font-body min-h-screen flex flex-col">
   <!-- Global Navbar -->
   <header class="bg-surface-card border-b border-border-orange-subtle sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-10 h-20 flex items-center justify-between gap-6">
@@ -124,16 +124,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <a href="{{ url('/cek-status') }}" class="font-label text-label-md {{ request()->is('cek-status*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Cek Status</a>
       </nav>
 
+      <!-- BAGIAN YANG DIUBAH: Keranjang & Status Login Dinamis -->
       <div class="flex items-center gap-3 shrink-0">
+        @php
+          $cartCount = collect(session('cart', []))->sum('qty');
+        @endphp
         <a href="{{ url('/keranjang') }}" title="Lihat Keranjang" aria-label="Keranjang Belanja" class="relative w-10 h-10 rounded-full border border-border-orange-subtle hover:border-primary-orange bg-surface-card flex items-center justify-center text-charcoal hover:text-primary-orange transition-colors">
           <span class="material-symbols-outlined text-xl">shopping_cart</span>
-          <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center">2</span>
+          <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center">{{ $cartCount }}</span>
         </a>
-        <a href="{{ url('/akun') }}" title="Akun Saya" class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-border-orange-subtle bg-surface-warm hover:border-primary-orange transition-colors">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBaXdF5IYHSkFTmz6lJ-9N27wS_VlDj538QdOqs--QOAzz1Jt3EXNrb0nnjGG9VZw_qDxX_T9ws9dXyXLNqqOcHy2D6unpojUMYua6saHUmIoNmWy9jggEjiYvnMr6qG-QrOwdUh-ZzKlbBu7AYmAvD_d-dVDZDknKXsW4zIQK7eSqNIoK_hWIot1vEyKsFGErH4_QABeF1yHOl-6dybuirZn-l6lQUF4Rq0H8yJo-JMUkaBbiU7x8RjQ" alt="Rizky Pratama" class="w-8 h-8 rounded-full object-cover">
-          <span class="font-label text-label-md text-charcoal">Rizky Pratama</span>
-          <span class="material-symbols-outlined text-text-secondary text-base">expand_more</span>
-        </a>
+
+        @auth
+          @if (auth()->user()->role === 'admin')
+            <a href="{{ route('admin.produk.index') }}" class="px-4 py-2 rounded-full bg-soft-orange-bg border border-border-orange-subtle text-primary-orange font-label text-label-sm hover:bg-light-orange-tint transition-colors">
+              Panel Admin
+            </a>
+          @endif
+
+          <div class="inline-flex items-center gap-2 pl-2 pr-3 py-1 rounded-full border border-border-orange-subtle bg-surface-warm">
+            <div class="w-8 h-8 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center uppercase">
+              {{ mb_substr(auth()->user()->name, 0, 1) }}
+            </div>
+            <span class="font-label text-label-md text-charcoal">{{ auth()->user()->name }}</span>
+            <form action="{{ route('logout') }}" method="POST" class="inline">
+              @csrf
+              <button type="submit" title="Keluar" class="ml-1 text-text-secondary hover:text-status-dibatalkan flex items-center">
+                <span class="material-symbols-outlined text-base">logout</span>
+              </button>
+            </form>
+          </div>
+        @else
+          <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-md transition-colors shadow-sm">
+            <span class="material-symbols-outlined text-base">login</span>
+            <span>Masuk</span>
+          </a>
+        @endauth
       </div>
     </div>
   </header>

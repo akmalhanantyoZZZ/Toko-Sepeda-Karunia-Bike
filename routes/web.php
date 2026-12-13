@@ -2,17 +2,13 @@
 
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KatalogController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik Pelanggan
-Route::get('/', fn () => view('welcome'));
-Route::get('/beli-sepeda', fn () => view('beli-sepeda'));
-Route::get('/beli-aksesori', fn () => view('beli-aksesori'));
-Route::get('/aksesori', fn () => view('beli-aksesori'));
-Route::get('/sewa-sepeda', fn () => view('sewa-sepeda'));
-Route::get('/servis', fn () => view('servis-sepeda'));
-Route::get('/aksesori-hal2', fn () => view('beli-aksesori-hal2'));
-Route::get('/detail-aksesori', fn () => view('detail-aksesori'));
+Route::get('/', [KatalogController::class, 'beranda'])->name('beranda');
+Route::get('/beli-sepeda', [KatalogController::class, 'beliSepeda'])->name('katalog.sepeda');
+Route::get('/produk/{product}', [KatalogController::class, 'detailProduk'])->name('produk.detail');
 
 // Autentikasi
 Route::get('/login', [AuthController::class, 'showCustomerLogin'])->name('login');
