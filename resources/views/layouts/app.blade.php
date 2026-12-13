@@ -119,7 +119,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <a href="{{ url('/') }}" class="font-label text-label-md {{ request()->is('/') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Beranda</a>
         <a href="{{ url('/beli-sepeda') }}" class="font-label text-label-md {{ request()->is('beli-sepeda*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Beli Sepeda</a>
         <a href="{{ url('/servis') }}" class="font-label text-label-md {{ request()->is('servis*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Servis</a>
-        <a href="{{ url('/aksesori') }}" class="font-label text-label-md {{ request()->is('aksesori*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Aksesori</a>
+        <a href="{{ url('/aksesori') }}" class="font-label text-label-md {{ request()->is('aksesori*', 'detail-aksesori*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Aksesori</a>
         <a href="{{ url('/sewa-sepeda') }}" class="font-label text-label-md {{ request()->is('sewa-sepeda*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Sewa Sepeda</a>
         <a href="{{ url('/cek-status') }}" class="font-label text-label-md {{ request()->is('cek-status*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Cek Status</a>
       </nav>
@@ -127,7 +127,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex items-center gap-3 shrink-0">
         <a href="{{ url('/keranjang') }}" title="Lihat Keranjang" aria-label="Keranjang Belanja" class="relative w-10 h-10 rounded-full border border-border-orange-subtle hover:border-primary-orange bg-surface-card flex items-center justify-center text-charcoal hover:text-primary-orange transition-colors">
           <span class="material-symbols-outlined text-xl">shopping_cart</span>
-          <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center">2</span>
+          <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center">2</span>
         </a>
         <a href="{{ url('/akun') }}" title="Akun Saya" class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-border-orange-subtle bg-surface-warm hover:border-primary-orange transition-colors">
           <img src="https://lh3.googleusercontent.com/aida/ALJJyrBaXdF5IYHSkFTmz6lJ-9N27wS_VlDj538QdOqs--QOAzz1Jt3EXNrb0nnjGG9VZw_qDxX_T9ws9dXyXLNqqOcHy2D6unpojUMYua6saHUmIoNmWy9jggEjiYvnMr6qG-QrOwdUh-ZzKlbBu7AYmAvD_d-dVDZDknKXsW4zIQK7eSqNIoK_hWIot1vEyKsFGErH4_QABeF1yHOl-6dybuirZn-l6lQUF4Rq0H8yJo-JMUkaBbiU7x8RjQ" alt="Rizky Pratama" class="w-8 h-8 rounded-full object-cover">
