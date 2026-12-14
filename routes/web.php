@@ -3,12 +3,26 @@
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KatalogController;
+use App\Http\Controllers\KeranjangController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik Pelanggan
 Route::get('/', [KatalogController::class, 'beranda'])->name('beranda');
 Route::get('/beli-sepeda', [KatalogController::class, 'beliSepeda'])->name('katalog.sepeda');
+Route::get('/beli-aksesori', [KatalogController::class, 'beliAksesori'])->name('katalog.aksesori');
+Route::get('/aksesori', [KatalogController::class, 'beliAksesori']);
 Route::get('/produk/{product}', [KatalogController::class, 'detailProduk'])->name('produk.detail');
+Route::get('/sewa-sepeda', fn () => view('sewa-sepeda'));
+Route::get('/servis', fn () => view('servis-sepeda'));
+
+// Keranjang Belanja & Checkout
+Route::get('/keranjang', [KeranjangController::class, 'index'])->name('keranjang.index');
+Route::post('/keranjang/tambah/{product}', [KeranjangController::class, 'tambah'])->name('keranjang.tambah');
+Route::patch('/keranjang/update/{productId}', [KeranjangController::class, 'updateQty'])->name('keranjang.update');
+Route::delete('/keranjang/hapus/{productId}', [KeranjangController::class, 'hapus'])->name('keranjang.hapus');
+Route::get('/checkout', [KeranjangController::class, 'showCheckout'])->name('checkout.index');
+Route::post('/checkout', [KeranjangController::class, 'checkout'])->name('keranjang.checkout');
+Route::get('/checkout/berhasil/{kodeOrder}', [KeranjangController::class, 'berhasil'])->name('checkout.berhasil');
 
 // Autentikasi
 Route::get('/login', [AuthController::class, 'showCustomerLogin'])->name('login');
