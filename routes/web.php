@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PesananBeliController;
+use App\Http\Controllers\Admin\PesananSewaController;
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CekStatusController;
@@ -46,12 +49,24 @@ Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallbac
 Route::post('/auth/quick-login', [AuthController::class, 'quickLocalLogin'])->name('auth.quick');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::view('/admin-produk-preview', 'admin.produk.index')->name('admin.produk.preview');
+Route::get('/admin-produk-preview', [ProdukController::class, 'index'])->name('admin.produk.preview');
 
 // Panel Admin Terproteksi
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::redirect('/', '/admin/produk');
-    Route::redirect('/dashboard', '/admin/produk');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+
+    Route::prefix('pesanan-beli')->name('pesanan-beli.')->group(function () {
+        Route::get('/', [PesananBeliController::class, 'index'])->name('index');
+        Route::get('/{kode}', [PesananBeliController::class, 'show'])->name('show');
+        Route::put('/{kode}/status', [PesananBeliController::class, 'updateStatus'])->name('update-status');
+    });
+
+    Route::prefix('pesanan-sewa')->name('pesanan-sewa.')->group(function () {
+        Route::get('/', [PesananSewaController::class, 'index'])->name('index');
+        Route::get('/{kode}', [PesananSewaController::class, 'show'])->name('show');
+        Route::put('/{kode}/status', [PesananSewaController::class, 'updateStatus'])->name('update-status');
+    });
 
     Route::prefix('produk')->name('produk.')->group(function () {
         Route::get('/', [ProdukController::class, 'index'])->name('index');

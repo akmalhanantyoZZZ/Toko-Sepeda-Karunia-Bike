@@ -1,287 +1,436 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ $product ? 'Edit Produk' : 'Tambah Produk' }} — Karunia Bike Purwokerto</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'primary-orange': '#C2410C',
-            'dark-orange': '#9A3412',
-            'light-orange-tint': '#FFEDD5',
-            'soft-orange-bg': '#FFF1E6',
-            'amber-highlight': '#FEF3C7',
-            'border-orange-subtle': '#FED7AA',
-            'charcoal': '#1F2937',
-            'surface-warm': '#FFF8F0',
-            'surface-card': '#FFFFFF',
-            'text-secondary': '#6B7280',
-            'outline-subtle': '#E5E2DE',
-            'status-selesai': '#16A34A',
-            'status-dibatalkan': '#DC2626',
-            'primary-30': '#783200',
-          },
-          fontFamily: {
-            'display': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'title': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'label': ['"Plus Jakarta Sans"', 'sans-serif'],
-            'mono': ['"Red Hat Mono"', 'monospace'],
-          },
-          fontSize: {
-            'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '700' }],
-            'title-lg': ['20px', { lineHeight: '28px', fontWeight: '700' }],
-            'title-md': ['18px', { lineHeight: '26px', fontWeight: '600' }],
-            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
-            'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
-            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
-          },
-        },
-      },
-    };
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ !empty($product) ? 'Edit Produk' : 'Tambah Produk' }} - Karunia Bike Purwokerto</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #FFF8EE;
+            --bg-surface: #FFFFFF;
+            --bg-sidebar: #FFFFFF;
+            --bg-warm-subtle: #FFF4E6;
+            --border-warm: #EADBC8;
+            --accent-terracotta: #C84B11;
+            --accent-terracotta-hover: #A83D0C;
+            --accent-tint: #FFEDD5;
+            --text-primary: #1E293B;
+            --text-muted: #64748B;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        .admin-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-warm);
+            border-radius: 16px;
+        }
+
+        .nav-item-active {
+            background-color: var(--accent-terracotta);
+            color: #FFFFFF;
+        }
+
+        .nav-item-idle {
+            color: #334155;
+        }
+
+        .nav-item-idle:hover {
+            background-color: var(--bg-warm-subtle);
+            color: var(--text-primary);
+        }
+    </style>
 </head>
-<body class="bg-surface-warm text-charcoal font-body min-h-screen flex">
-  <aside class="w-64 shrink-0 bg-surface-card text-charcoal border-r border-border-orange-subtle min-h-screen flex flex-col justify-between p-5">
-    <div>
-      <div class="flex items-center gap-3 pb-5 mb-5 border-b border-border-orange-subtle">
-        <div class="w-10 h-10 rounded-full bg-light-orange-tint flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-primary-orange text-xl">pedal_bike</span>
+<body class="antialiased">
+    @php
+        $isDashboardActive = request()->routeIs('admin.dashboard');
+        $isProdukActive = request()->routeIs('admin.produk.*');
+        $isPesananBeliActive = request()->routeIs('admin.pesanan-beli.*');
+        $isPesananSewaActive = request()->routeIs('admin.pesanan-sewa.*');
+
+        $isEditMode = !empty($product);
+        $namaVal = old('nama_produk', $product->nama_produk ?? '');
+        $kategoriVal = old('kategori', $product->kategori ?? 'road_bike');
+        $merekVal = old('merek', $product->merek ?? '');
+        $deskripsiVal = old('deskripsi', $product->deskripsi ?? '');
+        $spesifikasiVal = old('spesifikasi', $product->spesifikasi ?? '');
+        $hargaVal = old('harga', $product->harga ?? '');
+        $stokVal = old('stok', $product->stok ?? '');
+        $beratVal = old('berat_gram', $product->berat_gram ?? 1000);
+        $isActiveVal = (string) old('is_active', isset($product) ? ((int) ($product->is_active ?? 1)) : 1);
+        $isSewaVal = (bool) old('is_sewa', $product->is_sewa ?? false);
+        $hargaSewaVal = old('harga_sewa_per_hari', $product->harga_sewa_per_hari ?? '');
+        $stokSewaVal = old('stok_sewa', $product->stok_sewa ?? '');
+
+        $existingImages = collect($product->images ?? []);
+        $formAction = $isEditMode
+            ? route('admin.produk.update', ['produk' => $product->id])
+            : route('admin.produk.store');
+    @endphp
+
+    <div class="min-h-screen flex">
+        <aside class="w-64 shrink-0 bg-[var(--bg-sidebar)] border-r border-[var(--border-warm)] flex flex-col justify-between">
+            <div>
+                <div class="px-5 py-5 border-b border-[var(--border-warm)] flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[var(--accent-tint)] text-[var(--accent-terracotta)] flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-[22px]">pedal_bike</span>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-[var(--text-primary)] leading-tight truncate">Karunia Bike</p>
+                        <p class="text-xs font-semibold text-[var(--accent-terracotta)] leading-tight mt-0.5">Admin Panel</p>
+                    </div>
+                </div>
+
+                <div class="px-3.5 py-5 space-y-6">
+                    <div>
+                        <p class="px-3 mb-2 text-[11px] font-bold tracking-wider uppercase text-[var(--text-muted)]">OPERASIONAL</p>
+                        <nav class="space-y-1">
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors {{ $isDashboardActive ? 'nav-item-active shadow-xs' : 'nav-item-idle' }}">
+                                <span class="material-symbols-outlined text-[20px]">grid_view</span>
+                                <span>Dashboard</span>
+                            </a>
+
+                            <a href="{{ route('admin.produk.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors {{ $isProdukActive ? 'nav-item-active shadow-xs' : 'nav-item-idle' }}">
+                                <span class="material-symbols-outlined text-[20px]">pedal_bike</span>
+                                <span>Produk</span>
+                            </a>
+
+                            <a href="{{ route('admin.pesanan-beli.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors {{ $isPesananBeliActive ? 'nav-item-active shadow-xs' : 'nav-item-idle' }}">
+                                <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+                                <span>Pesanan Beli</span>
+                            </a>
+
+                            <a href="{{ route('admin.pesanan-sewa.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors {{ $isPesananSewaActive ? 'nav-item-active shadow-xs' : 'nav-item-idle' }}">
+                                <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+                                <span>Pesanan Sewa</span>
+                            </a>
+
+                            <a href="{{ route('servis.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
+                                <span class="material-symbols-outlined text-[20px]">build</span>
+                                <span>Servis</span>
+                            </a>
+
+                            <a href="{{ route('cek-status') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
+                                <span class="material-symbols-outlined text-[20px]">payments</span>
+                                <span>Pembayaran</span>
+                            </a>
+                        </nav>
+                    </div>
+
+                    <div>
+                        <p class="px-3 mb-2 text-[11px] font-bold tracking-wider uppercase text-[var(--text-muted)]">SISTEM</p>
+                        <nav class="space-y-1">
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
+                                <span class="material-symbols-outlined text-[20px]">settings</span>
+                                <span>Pengaturan</span>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3.5 border-t border-[var(--border-warm)]">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-[#334155] hover:bg-red-50 hover:text-red-600 transition-colors">
+                        <span class="material-symbols-outlined text-[20px]">logout</span>
+                        <span>Keluar</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="flex-1 min-w-0 flex flex-col">
+            <form id="produkForm" action="{{ $formAction }}" method="POST" enctype="multipart/form-data" class="w-full max-w-[1900px] flex-1 px-8 py-8 pb-12 space-y-6">
+                @csrf
+                @if ($isEditMode)
+                    @method('PUT')
+                @endif
+
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <a href="{{ route('admin.produk.index') }}" aria-label="Kembali ke Manajemen Produk" class="w-9 h-9 rounded-full bg-[var(--bg-warm-subtle)] border border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] flex items-center justify-center transition-colors shrink-0">
+                            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                        </a>
+                        <h1 class="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                            {{ $isEditMode ? 'Edit Produk' : 'Tambah Produk' }}
+                        </h1>
+                    </div>
+
+                    <div class="flex items-center gap-2.5">
+                        <a href="{{ route('admin.produk.index') }}" class="px-5 py-2 rounded-full bg-white border border-[var(--border-warm)] hover:bg-[var(--bg-warm-subtle)] text-xs font-bold text-[var(--text-primary)] transition-colors">
+                            Batal
+                        </a>
+                        <button type="submit" class="px-6 py-2 rounded-full bg-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-hover)] text-white text-xs font-bold shadow-xs transition-colors">
+                            Simpan
+                        </button>
+                    </div>
+                </div>
+
+                @if ($errors->any())
+                    <div class="w-full p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 space-y-1">
+                        <p class="font-bold">Periksa kembali isian form:</p>
+                        <ul class="list-disc list-inside">
+                            @foreach ($errors->all() as $err)
+                                <li>{{ $err }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <section class="admin-card w-full p-7 space-y-5">
+                    <div>
+                        <h2 class="text-sm font-bold text-[var(--text-primary)]">Foto Produk (Multi-Upload)</h2>
+                        <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Format JPG, PNG, atau WEBP maksimal 2 MB per foto. Foto pertama menjadi gambar utama.</p>
+
+                        <div id="fotoPreviewContainer" class="mt-3.5 flex flex-wrap items-center gap-3.5">
+                            @foreach ($existingImages as $img)
+                                <div class="w-40 h-24 rounded-xl overflow-hidden border border-[var(--border-warm)] bg-[var(--bg-warm-subtle)] shrink-0">
+                                    <img src="{{ asset('storage/' . $img->image_path) }}" alt="Foto Produk" class="w-full h-full object-cover">
+                                </div>
+                            @endforeach
+
+                            <label for="imagesInput" class="w-40 h-24 rounded-xl border border-dashed border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] bg-[var(--bg-warm-subtle)]/50 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors shrink-0">
+                                <span class="material-symbols-outlined text-[20px] text-[var(--text-muted)]">add_photo_alternate</span>
+                                <span class="text-[11px] font-semibold text-[var(--text-muted)]">Pilih Foto</span>
+                            </label>
+                            <input id="imagesInput" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple class="hidden">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div>
+                            <label for="nama_produk" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">
+                                Nama Produk <span class="text-[var(--accent-terracotta)]">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="nama_produk"
+                                name="nama_produk"
+                                value="{{ $namaVal }}"
+                                placeholder="Contoh: Polygon Xtrada 7 2026"
+                                required
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="kategori" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">
+                                Kategori <span class="text-[var(--accent-terracotta)]">*</span>
+                            </label>
+                            <select
+                                id="kategori"
+                                name="kategori"
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                                <option value="mtb" {{ $kategoriVal === 'mtb' ? 'selected' : '' }}>MTB</option>
+                                <option value="road_bike" {{ $kategoriVal === 'road_bike' ? 'selected' : '' }}>Road Bike</option>
+                                <option value="folding_bike" {{ $kategoriVal === 'folding_bike' ? 'selected' : '' }}>Folding Bike</option>
+                                <option value="sepeda_tidak_utuh" {{ $kategoriVal === 'sepeda_tidak_utuh' ? 'selected' : '' }}>Sepeda Tidak Utuh</option>
+                                <option value="aksesoris" {{ $kategoriVal === 'aksesoris' ? 'selected' : '' }}>Aksesoris</option>
+                                <option value="sparepart" {{ $kategoriVal === 'sparepart' ? 'selected' : '' }}>Sparepart</option>
+                                <option value="helm" {{ $kategoriVal === 'helm' ? 'selected' : '' }}>Helm</option>
+                                <option value="lampu" {{ $kategoriVal === 'lampu' ? 'selected' : '' }}>Lampu</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="merek" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Merek</label>
+                            <input
+                                type="text"
+                                id="merek"
+                                name="merek"
+                                value="{{ $merekVal }}"
+                                placeholder="Contoh: Polygon"
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="deskripsi" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Deskripsi</label>
+                        <textarea
+                            id="deskripsi"
+                            name="deskripsi"
+                            rows="5"
+                            placeholder="Deskripsi lengkap produk..."
+                            class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                        >{{ $deskripsiVal }}</textarea>
+                    </div>
+
+                    <div>
+                        <label for="spesifikasi" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Spesifikasi</label>
+                        <textarea
+                            id="spesifikasi"
+                            name="spesifikasi"
+                            rows="4"
+                            placeholder="Detail frame, drivetrain, ukuran, atau material..."
+                            class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                        >{{ $spesifikasiVal }}</textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-1">
+                        <div>
+                            <label for="harga" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">
+                                Harga Jual (Rp) <span class="text-[var(--accent-terracotta)]">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                id="harga"
+                                name="harga"
+                                value="{{ $hargaVal }}"
+                                min="0"
+                                step="1"
+                                required
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="stok" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">
+                                Stok Jual <span class="text-[var(--accent-terracotta)]">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                id="stok"
+                                name="stok"
+                                value="{{ $stokVal }}"
+                                min="0"
+                                step="1"
+                                required
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="berat_gram" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Berat (gram)</label>
+                            <input
+                                type="number"
+                                id="berat_gram"
+                                name="berat_gram"
+                                value="{{ $beratVal }}"
+                                min="0"
+                                step="1"
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="is_active" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Status Katalog</label>
+                            <select
+                                id="is_active"
+                                name="is_active"
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                                <option value="1" {{ $isActiveVal === '1' ? 'selected' : '' }}>Aktif</option>
+                                <option value="0" {{ $isActiveVal === '0' ? 'selected' : '' }}>Nonaktif</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="rounded-2xl bg-[var(--bg-warm-subtle)]/80 border border-[var(--border-warm)] w-full p-7 pb-12 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-sm font-bold text-[var(--text-primary)]">Pengaturan Unit Sewa Sepeda</h2>
+                            <p class="text-[11px] text-[var(--text-muted)] mt-0.5">Aktifkan opsi di samping jika sepeda ini juga tersedia untuk disewakan.</p>
+                        </div>
+
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)] cursor-pointer">
+                            <input type="hidden" name="is_sewa" value="0">
+                            <input
+                                type="checkbox"
+                                name="is_sewa"
+                                value="1"
+                                {{ $isSewaVal ? 'checked' : '' }}
+                                class="rounded border-[var(--border-warm)] text-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                            <span>Tersedia untuk Disewa</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label for="harga_sewa_per_hari" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Harga Sewa per Hari (Rp)</label>
+                            <input
+                                type="number"
+                                id="harga_sewa_per_hari"
+                                name="harga_sewa_per_hari"
+                                value="{{ $hargaSewaVal }}"
+                                min="0"
+                                step="1"
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="stok_sewa" class="block text-xs font-bold text-[var(--text-primary)] mb-1.5">Jumlah Unit Sewa</label>
+                            <input
+                                type="number"
+                                id="stok_sewa"
+                                name="stok_sewa"
+                                value="{{ $stokSewaVal }}"
+                                min="0"
+                                step="1"
+                                class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
+                            >
+                        </div>
+                    </div>
+                </section>
+            </form>
         </div>
-        <div>
-          <span class="font-title text-title-md text-charcoal block leading-tight">Karunia Bike</span>
-          <span class="font-label text-label-sm text-primary-orange block">Admin Panel</span>
-        </div>
-      </div>
-      <p class="px-3 mb-2 font-label text-label-sm text-text-secondary uppercase tracking-wider">Operasional</p>
-      <nav class="space-y-1" aria-label="Menu Admin">
-        <a href="{{ url('/admin/dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-charcoal hover:bg-soft-orange-bg hover:text-primary-orange font-label text-label-md transition-colors"><span class="material-symbols-outlined text-xl">dashboard</span><span>Dashboard</span></a>
-        <a href="{{ route('admin.produk.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-primary-orange text-surface-card font-label text-label-md shadow-sm"><span class="material-symbols-outlined text-xl">pedal_bike</span><span>Produk</span></a>
-        <a href="{{ url('/admin/pesanan-beli') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-charcoal hover:bg-soft-orange-bg hover:text-primary-orange font-label text-label-md transition-colors"><span class="material-symbols-outlined text-xl">shopping_bag</span><span>Pesanan Beli</span></a>
-        <a href="{{ url('/admin/pesanan-sewa') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-charcoal hover:bg-soft-orange-bg hover:text-primary-orange font-label text-label-md transition-colors"><span class="material-symbols-outlined text-xl">calendar_month</span><span>Pesanan Sewa</span></a>
-        <a href="{{ url('/admin/servis') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-charcoal hover:bg-soft-orange-bg hover:text-primary-orange font-label text-label-md transition-colors"><span class="material-symbols-outlined text-xl">build</span><span>Servis</span></a>
-        <a href="{{ url('/admin/pembayaran') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-charcoal hover:bg-soft-orange-bg hover:text-primary-orange font-label text-label-md transition-colors"><span class="material-symbols-outlined text-xl">payments</span><span>Pembayaran</span></a>
-      </nav>
-      <p class="px-3 mt-6 mb-2 font-label text-label-sm text-text-secondary uppercase tracking-wider">Sistem</p>
-      <nav class="space-y-1" aria-label="Menu Sistem Admin">
-        <a href="{{ url('/admin/pengaturan') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-charcoal hover:bg-soft-orange-bg hover:text-primary-orange font-label text-label-md transition-colors"><span class="material-symbols-outlined text-xl">settings</span><span>Pengaturan</span></a>
-      </nav>
     </div>
-    <div class="pt-4 border-t border-border-orange-subtle">
-      <a href="{{ url('/logout') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-status-dibatalkan hover:bg-status-dibatalkan/10 font-label text-label-md transition-colors"><span class="material-symbols-outlined text-xl">logout</span><span>Keluar</span></a>
-    </div>
-  </aside>
 
-  <form
-    action="{{ $product ? route('admin.produk.update', $product->id) : route('admin.produk.store') }}"
-    method="POST"
-    enctype="multipart/form-data"
-    class="flex-1 flex flex-col"
-  >
-    @csrf
-    @if ($product)
-      @method('PUT')
-    @endif
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const imagesInput = document.getElementById('imagesInput');
+            const container = document.getElementById('fotoPreviewContainer');
 
-    <header class="bg-surface-card border-b border-border-orange-subtle h-20 px-8 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="{{ route('admin.produk.index') }}" class="w-9 h-9 rounded-full border border-border-orange-subtle bg-surface-warm hover:bg-soft-orange-bg flex items-center justify-center text-charcoal hover:text-primary-orange transition-colors">
-          <span class="material-symbols-outlined text-lg">arrow_back</span>
-        </a>
-        <h1 class="font-headline text-headline-md text-charcoal">{{ $product ? 'Edit Produk' : 'Tambah Produk' }}</h1>
-      </div>
-      <div class="flex items-center gap-3">
-        <a href="{{ route('admin.produk.index') }}" class="px-5 py-2.5 rounded-full border border-border-orange-subtle bg-surface-card hover:bg-soft-orange-bg font-label text-label-md text-charcoal transition-colors">Batal</a>
-        <button type="submit" class="px-6 py-2.5 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-md shadow-sm transition-colors">Simpan</button>
-      </div>
-    </header>
+            if (imagesInput && container) {
+                imagesInput.addEventListener('change', function () {
+                    container.querySelectorAll('.dynamic-foto-preview').forEach(function (el) {
+                        el.remove();
+                    });
 
-    <main class="flex-1 p-8 max-w-5xl space-y-6">
-      @if ($errors->any())
-        <div class="px-5 py-4 rounded-xl bg-status-dibatalkan/10 border border-status-dibatalkan/30 text-status-dibatalkan text-body-md">
-          <p class="font-label text-label-md mb-1">Periksa kembali isian berikut:</p>
-          <ul class="list-disc list-inside space-y-0.5">
-            @foreach ($errors->all() as $error)
-              <li>{{ $error }}</li>
-            @endforeach
-          </ul>
-        </div>
-      @endif
+                    const pickLabel = container.querySelector('label[for="imagesInput"]');
+                    Array.from(this.files || []).forEach(function (file) {
+                        if (!file.type.startsWith('image/')) return;
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            const box = document.createElement('div');
+                            box.className = 'dynamic-foto-preview w-40 h-24 rounded-xl overflow-hidden border border-[var(--border-warm)] bg-[var(--bg-warm-subtle)] shrink-0';
 
-      <section class="bg-surface-card rounded-xl border border-border-orange-subtle p-6 shadow-sm space-y-5">
-        <div>
-          <h2 class="font-title text-title-lg text-charcoal">Foto Produk (Multi-Upload)</h2>
-          <p class="text-body-md text-text-secondary">Format JPG, PNG, atau WEBP maksimal 2 MB per foto. Foto pertama menjadi gambar utama.</p>
-        </div>
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.alt = file.name;
+                            img.className = 'w-full h-full object-cover';
 
-        <div class="grid grid-cols-4 gap-4" id="photo-grid">
-          @if ($product && $product->images->isNotEmpty())
-            @foreach ($product->images as $img)
-              <div class="relative group existing-photo-card" id="existing-photo-{{ $img->id }}">
-                <img src="{{ asset('storage/' . $img->image_path) }}" alt="Foto produk" class="w-full h-28 object-cover rounded-lg border-2 {{ $img->is_primary ? 'border-primary-orange' : 'border-border-orange-subtle' }}">
-                <label class="absolute top-2 right-2 px-2 py-1 rounded-md bg-status-dibatalkan text-white font-label text-[11px] cursor-pointer shadow-sm">
-                  <input type="checkbox" name="delete_images[]" value="{{ $img->id }}" class="hidden" onchange="toggleDeletePhoto(this, 'existing-photo-{{ $img->id }}')">
-                  <span>Hapus</span>
-                </label>
-              </div>
-            @endforeach
-          @endif
-
-          <label id="upload-trigger" class="h-28 rounded-lg border-2 border-dashed border-border-orange-subtle bg-surface-warm/60 flex flex-col items-center justify-center text-text-secondary hover:border-primary-orange hover:text-primary-orange cursor-pointer transition-colors">
-            <span class="material-symbols-outlined">add_photo_alternate</span>
-            <span class="font-label text-label-sm mt-1">Pilih Foto</span>
-            <input type="file" name="images[]" id="images-input" accept="image/jpeg,image/png,image/webp" multiple class="hidden" onchange="previewSelectedImages(this)">
-          </label>
-        </div>
-
-        @php
-          $selectedKategori = old('kategori', $product->kategori ?? 'mtb');
-        @endphp
-
-        <div class="grid grid-cols-3 gap-4">
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md">Nama Produk <span class="text-status-dibatalkan">*</span></span>
-            <input type="text" name="nama_produk" required value="{{ old('nama_produk', $product->nama_produk ?? '') }}" placeholder="Contoh: Polygon Xtrada 7 2026" class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 focus:border-primary-orange focus:ring-primary-orange">
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md">Kategori <span class="text-status-dibatalkan">*</span></span>
-            <select name="kategori" id="kategori-select" onchange="toggleRentalSection()" class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 focus:border-primary-orange focus:ring-primary-orange">
-              <optgroup label="Sepeda">
-                <option value="mtb" {{ $selectedKategori === 'mtb' ? 'selected' : '' }}>MTB</option>
-                <option value="road_bike" {{ $selectedKategori === 'road_bike' ? 'selected' : '' }}>Road Bike</option>
-                <option value="folding_bike" {{ $selectedKategori === 'folding_bike' ? 'selected' : '' }}>Sepeda Lipat</option>
-                <option value="sepeda_tidak_utuh" {{ $selectedKategori === 'sepeda_tidak_utuh' ? 'selected' : '' }}>Sepeda Tidak Utuh</option>
-              </optgroup>
-              <optgroup label="Aksesori & Sparepart">
-                <option value="sparepart" {{ $selectedKategori === 'sparepart' ? 'selected' : '' }}>Sparepart</option>
-                <option value="aksesoris" {{ $selectedKategori === 'aksesoris' ? 'selected' : '' }}>Aksesori</option>
-                <option value="helm" {{ $selectedKategori === 'helm' ? 'selected' : '' }}>Helm</option>
-                <option value="lampu" {{ $selectedKategori === 'lampu' ? 'selected' : '' }}>Lampu</option>
-              </optgroup>
-            </select>
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md">Merek</span>
-            <input type="text" name="merek" value="{{ old('merek', $product->merek ?? '') }}" placeholder="Contoh: Polygon / Pacific" class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 focus:border-primary-orange focus:ring-primary-orange">
-          </label>
-        </div>
-
-        <label class="flex flex-col gap-1.5">
-          <span class="font-label text-label-md">Deskripsi</span>
-          <textarea name="deskripsi" rows="3" placeholder="Deskripsi singkat produk..." class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 focus:border-primary-orange focus:ring-primary-orange">{{ old('deskripsi', $product->deskripsi ?? '') }}</textarea>
-        </label>
-
-        <label class="flex flex-col gap-1.5">
-          <span class="font-label text-label-md">Spesifikasi</span>
-          <textarea name="spesifikasi" rows="2" placeholder="Frame, groupset, ukuran ban, dsb..." class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 focus:border-primary-orange focus:ring-primary-orange">{{ old('spesifikasi', $product->spesifikasi ?? '') }}</textarea>
-        </label>
-
-        <div class="grid grid-cols-4 gap-4">
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md">Harga Jual (Rp) <span class="text-status-dibatalkan">*</span></span>
-            <input type="number" name="harga" min="0" required value="{{ old('harga', $product->harga ?? 0) }}" class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 tabular-nums focus:border-primary-orange focus:ring-primary-orange">
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md">Stok Jual <span class="text-status-dibatalkan">*</span></span>
-            <input type="number" name="stok" min="0" required value="{{ old('stok', $product->stok ?? 0) }}" class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 tabular-nums focus:border-primary-orange focus:ring-primary-orange">
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md">Berat (gram)</span>
-            <input type="number" name="berat_gram" min="0" value="{{ old('berat_gram', $product->berat_gram ?? 1000) }}" class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 tabular-nums focus:border-primary-orange focus:ring-primary-orange">
-          </label>
-
-          @php
-            $isActive = (string) old('is_active', isset($product) ? (int) $product->is_active : 1);
-          @endphp
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md">Status Katalog</span>
-            <select name="is_active" class="rounded-md border border-border-orange-subtle bg-surface-warm/40 px-4 py-2.5 focus:border-primary-orange focus:ring-primary-orange">
-              <option value="1" {{ $isActive === '1' ? 'selected' : '' }}>Aktif</option>
-              <option value="0" {{ $isActive === '0' ? 'selected' : '' }}>Nonaktif</option>
-            </select>
-          </label>
-        </div>
-      </section>
-
-      <section id="rental-section" class="bg-soft-orange-bg rounded-xl border border-border-orange-subtle p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-title text-title-lg text-charcoal">Pengaturan Unit Sewa Sepeda</h2>
-            <p class="text-body-md text-text-secondary">Aktifkan opsi di samping jika sepeda ini juga tersedia untuk disewakan.</p>
-          </div>
-          <label class="inline-flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" name="is_sewa" value="1" {{ old('is_sewa', $product->is_sewa ?? false) ? 'checked' : '' }} class="w-5 h-5 rounded text-primary-orange border-border-orange-subtle focus:ring-primary-orange">
-            <span class="font-label text-label-md text-charcoal">Tersedia untuk Disewa</span>
-          </label>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4">
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md text-charcoal">Harga Sewa per Hari (Rp)</span>
-            <input type="number" name="harga_sewa_per_hari" min="0" value="{{ old('harga_sewa_per_hari', $product->harga_sewa_per_hari ?? 0) }}" class="rounded-md border border-border-orange-subtle bg-surface-card px-4 py-2.5 tabular-nums focus:border-primary-orange focus:ring-primary-orange">
-          </label>
-
-          <label class="flex flex-col gap-1.5">
-            <span class="font-label text-label-md text-charcoal">Jumlah Unit Sewa</span>
-            <input type="number" name="stok_sewa" min="0" value="{{ old('stok_sewa', $product->stok_sewa ?? 0) }}" class="rounded-md border border-border-orange-subtle bg-surface-card px-4 py-2.5 tabular-nums focus:border-primary-orange focus:ring-primary-orange">
-          </label>
-        </div>
-      </section>
-    </main>
-  </form>
-
-  <script>
-    const kategoriSepeda = ['mtb', 'road_bike', 'folding_bike', 'sepeda_tidak_utuh'];
-
-    function toggleRentalSection() {
-      const kat = document.getElementById('kategori-select').value;
-      const rentalSection = document.getElementById('rental-section');
-      rentalSection.classList.toggle('hidden', !kategoriSepeda.includes(kat));
-    }
-
-    function toggleDeletePhoto(checkbox, cardId) {
-      const card = document.getElementById(cardId);
-      const badge = checkbox.nextElementSibling;
-      card.classList.toggle('opacity-40', checkbox.checked);
-      badge.textContent = checkbox.checked ? 'Batal Hapus' : 'Hapus';
-    }
-
-    function previewSelectedImages(input) {
-      document.querySelectorAll('.new-photo-preview').forEach(el => el.remove());
-      const grid = document.getElementById('photo-grid');
-      const trigger = document.getElementById('upload-trigger');
-
-      Array.from(input.files).forEach(file => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const wrapper = document.createElement('div');
-          wrapper.className = 'new-photo-preview relative';
-          wrapper.innerHTML = `
-            <img src="${e.target.result}" alt="Preview" class="w-full h-28 object-cover rounded-lg border border-primary-orange">
-            <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-charcoal/75 text-white text-[10px] font-label">Baru</span>
-          `;
-          grid.insertBefore(wrapper, trigger);
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', toggleRentalSection);
-  </script>
+                            box.appendChild(img);
+                            if (pickLabel) {
+                                container.insertBefore(box, pickLabel);
+                            } else {
+                                container.appendChild(box);
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                });
+            }
+        });
+    </script>
 </body>
 </html>

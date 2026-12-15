@@ -5,153 +5,357 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductImage;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class ProdukController extends Controller
 {
-    private array $kategoriSepeda = ['mtb', 'road_bike', 'folding_bike', 'sepeda_tidak_utuh'];
+    private array $kategoriSepeda = [
+        'mtb',
+        'road_bike',
+        'folding_bike',
+        'sepeda_tidak_utuh',
+    ];
 
-    public function index()
+    private array $kategoriValid = [
+        'mtb',
+        'road_bike',
+        'folding_bike',
+        'sepeda_tidak_utuh',
+        'sparepart',
+        'aksesoris',
+        'helm',
+        'lampu',
+    ];
+
+    public function index(Request $request): View
     {
-        $products = Product::with('primaryImage')->latest()->get();
-        $sepedaCount = $products->whereIn('kategori', $this->kategoriSepeda)->count();
-        $aksesoriCount = $products->whereNotIn('kategori', $this->kategoriSepeda)->count();
+        $query = Product::with('primaryImage')->latest();
 
-        return view('admin.produk.index', compact('products', 'sepedaCount', 'aksesoriCount'));
-    }
+        $search = trim((string) $request->query('q', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_produk', 'like', '%' . $search . '%');
 
-    public function create()
-    {
-        return view('admin.produk.form', ['product' => null]);
-    }
-
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'nama_produk' => 'required|string|max:255',
-            'kategori' => 'required|in:mtb,road_bike,folding_bike,sepeda_tidak_utuh,sparepart,aksesoris,helm,lampu',
-            'merek' => 'nullable|string|max:100',
-            'harga' => 'required|integer|min:0',
-            'stok' => 'required|integer|min:0',
-            'berat_gram' => 'nullable|integer|min:0',
-            'deskripsi' => 'nullable|string',
-            'spesifikasi' => 'nullable|string',
-            'is_active' => 'required|boolean',
-            'is_sewa' => 'nullable|boolean',
-            'harga_sewa_per_hari' => 'nullable|integer|min:0',
-            'stok_sewa' => 'nullable|integer|min:0',
-            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
-
-        $isSepeda = in_array($validated['kategori'], $this->kategoriSepeda);
-        $validated['berat_gram'] = $validated['berat_gram'] ?? 1000;
-        $validated['is_sewa'] = $isSepeda ? (bool) ($request->is_sewa ?? false) : false;
-        $validated['harga_sewa_per_hari'] = $validated['is_sewa'] ? ($validated['harga_sewa_per_hari'] ?? 0) : 0;
-        $validated['stok_sewa'] = $validated['is_sewa'] ? ($validated['stok_sewa'] ?? 0) : 0;
-
-        unset($validated['images']);
-        $product = Product::create($validated);
-
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $index => $file) {
-                $path = $file->store('products', 'public');
-                ProductImage::create([
-                    'product_id' => $product->id,
-                    'image_path' => $path,
-                    'is_primary' => $index === 0,
-                ]);
-
-                if ($index === 0) {
-                    $product->update(['gambar' => $path]);
+                if (Schema::hasColumn('products', 'merek')) {
+                    $q->orWhere('merek', 'like', '%' . $search . '%');
                 }
-            }
+
+                if (Schema::hasColumn('products', 'kategori')) {
+                    $q->orWhere('kategori', 'like', '%' . $search . '%');
+                }
+            });
         }
 
-        return redirect()->route('admin.produk.index')->with('success', 'Produk berhasil ditambahkan.');
+        $kategoriFilter = trim((string) $request->query('kategori', ''));
+        if ($kategoriFilter !== '' && Schema::hasColumn('products', 'kategori')) {
+            $query->where('kategori', $kategoriFilter);
+        }
+
+        $products = $query->get();
+        $allProducts = Product::select('id', 'kategori')->get();
+
+        $sepedaCount = $allProducts->whereIn('kategori', $this->kategoriSepeda)->count();
+        $aksesoriCount = $allProducts->whereNotIn('kategori', $this->kategoriSepeda)->count();
+
+        return view('admin.produk.index', [
+            'products' => $products,
+            'sepedaCount' => $sepedaCount,
+            'aksesoriCount' => $aksesoriCount,
+            'search' => $search,
+            'kategoriFilter' => $kategoriFilter,
+        ]);
     }
 
-    public function edit(Product $produk)
+    public function create(): View
+    {
+        $viewName = view()->exists('admin.produk.form')
+            ? 'admin.produk.form'
+            : 'admin.produk.create';
+
+        return view($viewName, [
+            'product' => null,
+            'isEdit' => false,
+            'kategoriSepeda' => $this->kategoriSepeda,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama_produk' => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string', 'in:' . implode(',', $this->kategoriValid)],
+            'merek' => ['nullable', 'string', 'max:100'],
+            'harga' => ['required', 'integer', 'min:0'],
+            'stok' => ['required', 'integer', 'min:0'],
+            'berat_gram' => ['nullable', 'integer', 'min:0'],
+            'deskripsi' => ['nullable', 'string'],
+            'spesifikasi' => ['nullable', 'string'],
+            'is_active' => ['required', 'boolean'],
+            'is_sewa' => ['nullable', 'boolean'],
+            'harga_sewa_per_hari' => ['nullable', 'integer', 'min:0'],
+            'stok_sewa' => ['nullable', 'integer', 'min:0'],
+            'images' => ['nullable', 'array'],
+            'images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $uploadedPaths = [];
+
+        try {
+            DB::transaction(function () use ($request, $validated, &$uploadedPaths) {
+                $payload = $this->normalizeProductPayload($request, $validated);
+
+                if (Schema::hasColumn('products', 'slug')) {
+                    $payload['slug'] = $this->generateUniqueSlug($validated['nama_produk']);
+                }
+
+                $payload = $this->filterExistingColumns($payload);
+
+                $product = new Product();
+                $product->forceFill($payload);
+                $product->save();
+
+                $uploadedPaths = $this->storeUploadedImages($request, $product, true);
+            });
+        } catch (\Throwable $e) {
+            foreach ($uploadedPaths as $path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            return back()
+                ->withInput()
+                ->withErrors(['db' => 'Gagal menyimpan produk ke database: ' . $e->getMessage()]);
+        }
+
+        return redirect()
+            ->route('admin.produk.index')
+            ->with('success', 'Produk berhasil disimpan.');
+    }
+
+    public function edit(Product $produk): View
     {
         $produk->load('images');
-        return view('admin.produk.form', ['product' => $produk]);
+
+        $viewName = view()->exists('admin.produk.form')
+            ? 'admin.produk.form'
+            : 'admin.produk.create';
+
+        return view($viewName, [
+            'product' => $produk,
+            'isEdit' => true,
+            'kategoriSepeda' => $this->kategoriSepeda,
+        ]);
     }
 
-    public function update(Request $request, Product $produk)
+    public function update(Request $request, Product $produk): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_produk' => 'required|string|max:255',
-            'kategori' => 'required|in:mtb,road_bike,folding_bike,sepeda_tidak_utuh,sparepart,aksesoris,helm,lampu',
-            'merek' => 'nullable|string|max:100',
-            'harga' => 'required|integer|min:0',
-            'stok' => 'required|integer|min:0',
-            'berat_gram' => 'nullable|integer|min:0',
-            'deskripsi' => 'nullable|string',
-            'spesifikasi' => 'nullable|string',
-            'is_active' => 'required|boolean',
-            'is_sewa' => 'nullable|boolean',
-            'harga_sewa_per_hari' => 'nullable|integer|min:0',
-            'stok_sewa' => 'nullable|integer|min:0',
-            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'delete_images' => 'nullable|array',
+            'nama_produk' => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string', 'in:' . implode(',', $this->kategoriValid)],
+            'merek' => ['nullable', 'string', 'max:100'],
+            'harga' => ['required', 'integer', 'min:0'],
+            'stok' => ['required', 'integer', 'min:0'],
+            'berat_gram' => ['nullable', 'integer', 'min:0'],
+            'deskripsi' => ['nullable', 'string'],
+            'spesifikasi' => ['nullable', 'string'],
+            'is_active' => ['required', 'boolean'],
+            'is_sewa' => ['nullable', 'boolean'],
+            'harga_sewa_per_hari' => ['nullable', 'integer', 'min:0'],
+            'stok_sewa' => ['nullable', 'integer', 'min:0'],
+            'images' => ['nullable', 'array'],
+            'images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'delete_images' => ['nullable', 'array'],
+            'delete_images.*' => ['integer'],
         ]);
 
-        $isSepeda = in_array($validated['kategori'], $this->kategoriSepeda);
-        $validated['berat_gram'] = $validated['berat_gram'] ?? 1000;
-        $validated['is_sewa'] = $isSepeda ? (bool) ($request->is_sewa ?? false) : false;
-        $validated['harga_sewa_per_hari'] = $validated['is_sewa'] ? ($validated['harga_sewa_per_hari'] ?? 0) : 0;
-        $validated['stok_sewa'] = $validated['is_sewa'] ? ($validated['stok_sewa'] ?? 0) : 0;
+        $uploadedPaths = [];
+        $deletedPaths = [];
 
-        unset($validated['images'], $validated['delete_images']);
-        $produk->update($validated);
+        try {
+            DB::transaction(function () use ($request, $produk, $validated, &$uploadedPaths, &$deletedPaths) {
+                $payload = $this->filterExistingColumns(
+                    $this->normalizeProductPayload($request, $validated)
+                );
+                $produk->forceFill($payload);
+                $produk->save();
 
-        if ($request->filled('delete_images')) {
-            $imagesToDelete = ProductImage::where('product_id', $produk->id)
-                ->whereIn('id', $request->delete_images)
-                ->get();
+                if ($request->filled('delete_images')) {
+                    $imagesToDelete = ProductImage::where('product_id', $produk->id)
+                        ->whereIn('id', $request->input('delete_images', []))
+                        ->get();
 
-            foreach ($imagesToDelete as $img) {
-                Storage::disk('public')->delete($img->image_path);
-                $img->delete();
+                    foreach ($imagesToDelete as $img) {
+                        if (!empty($img->image_path)) {
+                            $deletedPaths[] = $img->image_path;
+                        }
+                        $img->delete();
+                    }
+                }
+
+                $hasPrimary = $produk->images()->where('is_primary', true)->exists();
+                $uploadedPaths = $this->storeUploadedImages($request, $produk, !$hasPrimary);
+
+                $firstImage = $produk->images()
+                    ->orderByDesc('is_primary')
+                    ->orderBy('id')
+                    ->first();
+
+                $this->setProductPrimaryImage($produk, $firstImage?->image_path);
+            });
+        } catch (\Throwable $e) {
+            foreach ($uploadedPaths as $path) {
+                Storage::disk('public')->delete($path);
             }
+
+            return back()
+                ->withInput()
+                ->withErrors(['db' => 'Gagal memperbarui produk di database: ' . $e->getMessage()]);
         }
 
-        if ($request->hasFile('images')) {
-            $hasPrimary = $produk->images()->where('is_primary', true)->exists();
-            foreach ($request->file('images') as $index => $file) {
-                $path = $file->store('products', 'public');
-                ProductImage::create([
-                    'product_id' => $produk->id,
-                    'image_path' => $path,
-                    'is_primary' => !$hasPrimary && $index === 0,
-                ]);
-            }
+        foreach ($deletedPaths as $oldPath) {
+            Storage::disk('public')->delete($oldPath);
         }
 
-        $firstImage = $produk->images()->orderByDesc('is_primary')->first();
-        $produk->update(['gambar' => $firstImage?->image_path]);
-
-        return redirect()->route('admin.produk.index')->with('success', 'Produk berhasil diperbarui.');
+        return redirect()
+            ->route('admin.produk.index')
+            ->with('success', 'Produk berhasil diperbarui.');
     }
 
-    public function toggleStatus(Product $produk)
+    public function toggleStatus(Product $produk): JsonResponse|RedirectResponse
     {
-        $produk->update(['is_active' => !$produk->is_active]);
+        $produk->forceFill([
+            'is_active' => !$produk->is_active,
+        ])->save();
 
-        return response()->json([
-            'success' => true,
-            'is_active' => $produk->is_active,
-        ]);
+        if (request()->expectsJson() || request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'is_active' => (bool) $produk->is_active,
+            ]);
+        }
+
+        return back()->with('success', 'Status produk berhasil diperbarui.');
     }
 
-    public function destroy(Product $produk)
+    public function destroy(Product $produk): RedirectResponse
     {
+        $produk->load('images');
+        $pathsToDelete = [];
+
         foreach ($produk->images as $img) {
-            Storage::disk('public')->delete($img->image_path);
+            if (!empty($img->image_path)) {
+                $pathsToDelete[] = $img->image_path;
+            }
         }
 
-        $produk->delete();
+        if (!empty($produk->gambar)) {
+            $pathsToDelete[] = $produk->gambar;
+        }
 
-        return redirect()->route('admin.produk.index')->with('success', 'Produk berhasil dihapus.');
+        DB::transaction(function () use ($produk) {
+            $produk->images()->delete();
+            $produk->delete();
+        });
+
+        foreach (array_unique($pathsToDelete) as $path) {
+            Storage::disk('public')->delete($path);
+        }
+
+        return redirect()
+            ->route('admin.produk.index')
+            ->with('success', 'Produk berhasil dihapus.');
+    }
+
+    private function normalizeProductPayload(Request $request, array $validated): array
+    {
+        $isSepeda = in_array($validated['kategori'], $this->kategoriSepeda, true);
+        $isSewa = $isSepeda ? $request->boolean('is_sewa') : false;
+
+        return [
+            'nama_produk' => $validated['nama_produk'],
+            'kategori' => $validated['kategori'],
+            'merek' => $validated['merek'] ?? null,
+            'harga' => (int) $validated['harga'],
+            'stok' => (int) $validated['stok'],
+            'berat_gram' => (int) ($validated['berat_gram'] ?? 1000),
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'spesifikasi' => $validated['spesifikasi'] ?? null,
+            'is_active' => $request->boolean('is_active'),
+            'is_sewa' => $isSewa,
+            'harga_sewa_per_hari' => $isSewa ? (int) ($validated['harga_sewa_per_hari'] ?? 0) : 0,
+            'stok_sewa' => $isSewa ? (int) ($validated['stok_sewa'] ?? 0) : 0,
+        ];
+    }
+
+    private function filterExistingColumns(array $payload): array
+    {
+        $filtered = [];
+        foreach ($payload as $column => $value) {
+            if (Schema::hasColumn('products', $column)) {
+                $filtered[$column] = $value;
+            }
+        }
+
+        return $filtered;
+    }
+
+    private function setProductPrimaryImage(Product $product, ?string $path): void
+    {
+        if (Schema::hasColumn('products', 'gambar')) {
+            $product->forceFill(['gambar' => $path])->save();
+        }
+    }
+
+    private function generateUniqueSlug(string $namaProduk): string
+    {
+        $base = Str::slug($namaProduk);
+        $base = $base !== '' ? $base : 'produk';
+
+        do {
+            $slug = $base . '-' . Str::lower(Str::random(5));
+        } while (Product::where('slug', $slug)->exists());
+
+        return $slug;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function storeUploadedImages(Request $request, Product $product, bool $allowFirstAsPrimary): array
+    {
+        if (!$request->hasFile('images')) {
+            return [];
+        }
+
+        $files = array_values(array_filter(
+            (array) $request->file('images'),
+            fn ($file) => $file !== null && $file->isValid()
+        ));
+
+        $storedPaths = [];
+
+        foreach ($files as $index => $file) {
+            $path = $file->store('products', 'public');
+            $storedPaths[] = $path;
+            $isPrimary = $allowFirstAsPrimary && $index === 0;
+
+            ProductImage::create([
+                'product_id' => $product->id,
+                'image_path' => $path,
+                'is_primary' => $isPrimary,
+            ]);
+
+            if ($isPrimary) {
+                $this->setProductPrimaryImage($product, $path);
+            }
+        }
+
+        return $storedPaths;
     }
 }
