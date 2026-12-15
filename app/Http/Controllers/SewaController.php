@@ -6,15 +6,15 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Rental;
 use App\Models\Service;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SewaController extends Controller
 {
-    public function formSewa()
+    public function index(Request $request)
     {
         $rentalBikes = Product::with('primaryImage')
             ->where('is_active', true)
@@ -22,43 +22,59 @@ class SewaController extends Controller
             ->latest()
             ->get();
 
-        return view('sewa-sepeda', compact('rentalBikes'));
+        $requestedId = (int) $request->query('produk', $request->query('product_id', old('product_id', 0)));
+
+        $selectedBike = $rentalBikes->first(function ($bike) use ($requestedId) {
+            return $bike->id === $requestedId && $bike->stok_sewa > 0;
+        }) ?? $rentalBikes->firstWhere('stok_sewa', '>', 0) ?? $rentalBikes->first();
+
+        return view('sewa-sepeda', compact('rentalBikes', 'selectedBike'));
     }
 
-    public function storeSewa(Request $request)
+    public function store(Request $request)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login')->with('error', 'Silakan masuk terlebih dahulu untuk menyewa sepeda.');
+        if (! Auth::check()) {
+            return redirect()->route('login')->with('error', 'Silakan masuk terlebih dahulu untuk mengajukan sewa sepeda.');
         }
 
-        $validated = $request->validate([
+        $rules = [
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'no_wa' => ['required', 'string', 'max:20'],
-            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_mulai' => ['required', 'date', 'after_or_equal:today'],
             'durasi_hari' => ['required', 'integer', 'min:1', 'max:30'],
-            'metode_pembayaran' => ['nullable', 'string', 'max:50'],
-        ], [
-            'product_id.required' => 'Pilih unit sepeda yang ingin disewa.',
-            'no_wa.required' => 'Nomor WhatsApp wajib diisi.',
+            'metode_pembayaran' => ['required', 'in:QRIS,Transfer Bank BCA,Bayar di Toko'],
+        ];
+
+        if ($request->filled('nama_lengkap')) {
+            $rules['nama_lengkap'] = ['required', 'string', 'max:255', Rule::in([Auth::user()->name])];
+        }
+
+        $validated = $request->validate($rules, [
+            'product_id.required' => 'Silakan pilih unit sepeda yang tersedia.',
+            'nama_lengkap.in' => 'Nama pemesan harus sesuai dengan nama akun Anda.',
+            'no_wa.required' => 'Nomor WhatsApp wajib diisi untuk konfirmasi sewa.',
             'tanggal_mulai.required' => 'Tanggal mulai sewa wajib diisi.',
+            'tanggal_mulai.after_or_equal' => 'Tanggal mulai sewa minimal hari ini.',
+            'durasi_hari.min' => 'Durasi sewa minimal 1 hari.',
+            'durasi_hari.max' => 'Durasi sewa maksimal 30 hari.',
         ]);
 
         try {
             $rental = DB::transaction(function () use ($validated) {
                 $product = Product::where('id', $validated['product_id'])
                     ->lockForUpdate()
-                    ->firstOrFail();
+                    ->first();
 
-                if (!$product->is_active || !$product->is_sewa || $product->stok_sewa < 1) {
-                    throw new \RuntimeException('Unit sepeda yang dipilih sedang tidak tersedia untuk disewa.');
+                if (! $product || ! $product->is_active || ! $product->is_sewa || $product->stok_sewa < 1) {
+                    throw new \RuntimeException('Maaf, unit sepeda ini baru saja habis disewa. Silakan pilih unit lain yang tersedia.');
                 }
+
+                do {
+                    $kodeSewa = 'SW-' . strtoupper(Str::random(5));
+                } while (Rental::where('kode_sewa', $kodeSewa)->exists());
 
                 $durasi = (int) $validated['durasi_hari'];
                 $totalHarga = (int) $product->harga_sewa_per_hari * $durasi;
-
-                do {
-                    $kodeSewa = 'SW-' . strtoupper(Str::random(4));
-                } while (Rental::where('kode_sewa', $kodeSewa)->exists());
 
                 $rental = Rental::create([
                     'kode_sewa' => $kodeSewa,
@@ -68,12 +84,17 @@ class SewaController extends Controller
                     'tanggal_mulai' => $validated['tanggal_mulai'],
                     'durasi_hari' => $durasi,
                     'total_harga' => $totalHarga,
-                    'metode_pembayaran' => $validated['metode_pembayaran'] ?? 'Transfer / Tunai',
+                    'metode_pembayaran' => $validated['metode_pembayaran'],
                     'status_pembayaran' => 'menunggu',
                     'status_sewa' => 'menunggu_bayar',
                 ]);
 
                 $product->decrement('stok_sewa', 1);
+
+                $user = Auth::user();
+                if ($user && empty($user->no_wa)) {
+                    $user->update(['no_wa' => $validated['no_wa']]);
+                }
 
                 return $rental;
             });
@@ -84,32 +105,17 @@ class SewaController extends Controller
         return redirect()->route('sewa.berhasil', $rental->kode_sewa);
     }
 
-    public function sewaBerhasil(string $kodeSewa)
+    public function berhasil(string $kodeSewa)
     {
         $rental = Rental::with(['product', 'user'])
             ->where('kode_sewa', $kodeSewa)
             ->firstOrFail();
 
-        $tanggalSelesai = Carbon::parse($rental->tanggal_mulai)->addDays($rental->durasi_hari);
+        if (Auth::check() && Auth::id() !== $rental->user_id && Auth::user()->role !== 'admin') {
+            abort(403);
+        }
 
-        return view('pembayaran-berhasil', [
-            'order' => (object) [
-                'kode_order' => $rental->kode_sewa,
-                'created_at' => $rental->created_at,
-                'metode_pembayaran' => $rental->metode_pembayaran ?? 'Konfirmasi Admin',
-                'total_harga' => $rental->total_harga,
-                'items' => collect([
-                    (object) [
-                        'qty' => $rental->durasi_hari,
-                        'product' => (object) [
-                            'nama_produk' => ($rental->product?->nama_produk ?? 'Sepeda Sewa') . ' (Mulai ' . Carbon::parse($rental->tanggal_mulai)->format('d M Y') . ' s/d ' . $tanggalSelesai->format('d M Y') . ')',
-                        ],
-                    ],
-                ]),
-                'metode_pengiriman' => 'ambil_toko',
-                'alamat_pengiriman' => 'Ambil di Toko (Jl. Jenderal Sudirman No. 412, Purwokerto Timur)',
-            ],
-        ]);
+        return view('sewa-berhasil', compact('rental'));
     }
 
     public function formServis()

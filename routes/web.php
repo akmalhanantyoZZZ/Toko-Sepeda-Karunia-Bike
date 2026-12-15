@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\ServisController;
+use App\Http\Controllers\SewaController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik Pelanggan
@@ -12,8 +15,19 @@ Route::get('/beli-sepeda', [KatalogController::class, 'beliSepeda'])->name('kata
 Route::get('/beli-aksesori', [KatalogController::class, 'beliAksesori'])->name('katalog.aksesori');
 Route::get('/aksesori', [KatalogController::class, 'beliAksesori']);
 Route::get('/produk/{product}', [KatalogController::class, 'detailProduk'])->name('produk.detail');
-Route::get('/sewa-sepeda', fn () => view('sewa-sepeda'));
-Route::get('/servis', fn () => view('servis-sepeda'));
+
+// Modul Sewa Sepeda
+Route::get('/sewa-sepeda', [SewaController::class, 'index'])->name('sewa.index');
+Route::post('/sewa-sepeda', [SewaController::class, 'store'])->name('sewa.store');
+Route::get('/sewa-berhasil/{kodeSewa}', [SewaController::class, 'berhasil'])->name('sewa.berhasil');
+
+// Modul Booking Servis
+Route::get('/servis', [ServisController::class, 'index'])->name('servis.index');
+Route::post('/servis', [ServisController::class, 'store'])->name('servis.store');
+
+// Halaman Cek Status & Riwayat Transaksi
+Route::get('/cek-status', [CekStatusController::class, 'index'])->name('cek-status');
+Route::post('/cek-status', [CekStatusController::class, 'index'])->name('cek-status.search');
 
 // Keranjang Belanja & Checkout
 Route::get('/keranjang', [KeranjangController::class, 'index'])->name('keranjang.index');
@@ -31,6 +45,8 @@ Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('a
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::post('/auth/quick-login', [AuthController::class, 'quickLocalLogin'])->name('auth.quick');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::view('/admin-produk-preview', 'admin.produk.index')->name('admin.produk.preview');
 
 // Panel Admin Terproteksi
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

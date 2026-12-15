@@ -1,0 +1,15 @@
+{
+    "mcpServers": {
+        "Figma MCP": {
+            "url": "https://mcp.figma.com/mcp",
+            "type": "http"
+        },
+        "laravel-boost": {
+            "command": "php",
+            "args": [
+                "artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}
