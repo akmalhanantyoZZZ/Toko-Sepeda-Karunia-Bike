@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SewaController extends Controller
 {
@@ -29,18 +30,20 @@ class SewaController extends Controller
 
     public function store(Request $request)
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login')->with('error', 'Silakan masuk terlebih dahulu untuk menyewa sepeda.');
         }
 
         $validated = $request->validate([
             'product_id' => ['required', 'exists:products,id'],
+            'nama_lengkap' => ['required', 'string', 'max:255', Rule::in([Auth::user()->name])],
             'no_wa' => ['required', 'string', 'max:20'],
             'tanggal_mulai' => ['required', 'date', 'after_or_equal:today'],
             'durasi_hari' => ['required', 'integer', 'min:1', 'max:30'],
             'metode_pembayaran' => ['required', 'in:QRIS,Transfer Bank BCA,Bayar di Toko'],
         ], [
             'product_id.required' => 'Silakan pilih unit sepeda yang ingin disewa.',
+            'nama_lengkap.in' => 'Nama pemesan harus sesuai dengan nama akun Anda.',
             'no_wa.required' => 'Nomor WhatsApp wajib diisi untuk konfirmasi sewa.',
             'tanggal_mulai.after_or_equal' => 'Tanggal mulai sewa minimal hari ini.',
         ]);
@@ -51,12 +54,12 @@ class SewaController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
-                if (!$product->is_active || !$product->is_sewa || $product->stok_sewa < 1) {
+                if (! $product->is_active || ! $product->is_sewa || $product->stok_sewa < 1) {
                     throw new \RuntimeException("Maaf, unit {$product->nama_produk} sedang tidak tersedia untuk disewa.");
                 }
 
                 do {
-                    $kodeSewa = 'SW-' . strtoupper(Str::random(5));
+                    $kodeSewa = 'SW-'.strtoupper(Str::random(5));
                 } while (Rental::where('kode_sewa', $kodeSewa)->exists());
 
                 $durasi = (int) $validated['durasi_hari'];

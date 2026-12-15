@@ -27,6 +27,7 @@ Route::post('/servis', [ServisController::class, 'store'])->name('servis.store')
 
 // Halaman Cek Status & Riwayat Transaksi
 Route::get('/cek-status', [CekStatusController::class, 'index'])->name('cek-status');
+Route::post('/cek-status', [CekStatusController::class, 'index'])->name('cek-status.search');
 
 // Keranjang Belanja & Checkout
 Route::get('/keranjang', [KeranjangController::class, 'index'])->name('keranjang.index');
