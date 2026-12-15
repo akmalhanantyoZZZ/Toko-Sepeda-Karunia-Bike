@@ -12,12 +12,21 @@ class CekStatusController extends Controller
 {
     public function index(Request $request)
     {
-        $kode = strtoupper(trim((string) $request->query('kode', '')));
+        $isSearch = $request->isMethod('POST');
+        $validated = $isSearch ? $request->validate([
+            'kode' => ['required', 'string', 'max:30'],
+            'no_wa' => ['required', 'string', 'max:20'],
+        ]) : [];
+        $queryKode = $request->query('kode');
+        $kode = $isSearch
+            ? strtoupper(trim($validated['kode']))
+            : (is_string($queryKode) ? strtoupper(trim($queryKode)) : '');
+        $noWa = $validated['no_wa'] ?? '';
         $tipe = null;
         $hasil = null;
         $notFound = false;
 
-        if ($kode !== '') {
+        if ($isSearch && $kode !== '') {
             if (str_starts_with($kode, 'BL-')) {
                 $hasil = Order::with(['items.product', 'user'])->where('kode_order', $kode)->first();
                 $tipe = $hasil ? 'order' : null;
@@ -40,7 +49,12 @@ class CekStatusController extends Controller
                 }
             }
 
-            if (!$hasil) {
+            if ($hasil && ! $this->phoneNumbersMatch($hasil->no_wa, $noWa)) {
+                $hasil = null;
+                $tipe = null;
+            }
+
+            if (! $hasil) {
                 $notFound = true;
             }
         }
@@ -67,6 +81,7 @@ class CekStatusController extends Controller
 
         return view('cek-status', compact(
             'kode',
+            'noWa',
             'tipe',
             'hasil',
             'notFound',
@@ -74,5 +89,21 @@ class CekStatusController extends Controller
             'myRentals',
             'myServices'
         ));
+    }
+
+    private function phoneNumbersMatch(?string $storedNumber, string $submittedNumber): bool
+    {
+        $storedDigits = preg_replace('/\D+/', '', $storedNumber ?? '') ?? '';
+        $submittedDigits = preg_replace('/\D+/', '', $submittedNumber) ?? '';
+
+        if (str_starts_with($storedDigits, '62')) {
+            $storedDigits = '0'.substr($storedDigits, 2);
+        }
+
+        if (str_starts_with($submittedDigits, '62')) {
+            $submittedDigits = '0'.substr($submittedDigits, 2);
+        }
+
+        return $storedDigits !== '' && $storedDigits === $submittedDigits;
     }
 }
