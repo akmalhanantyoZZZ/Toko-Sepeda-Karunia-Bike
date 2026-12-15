@@ -51,6 +51,7 @@ Route::view('/admin-produk-preview', 'admin.produk.index')->name('admin.produk.p
 // Panel Admin Terproteksi
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::redirect('/', '/admin/produk');
+    Route::redirect('/dashboard', '/admin/produk');
 
     Route::prefix('produk')->name('produk.')->group(function () {
         Route::get('/', [ProdukController::class, 'index'])->name('index');

@@ -48,8 +48,9 @@ class KeranjangController extends Controller
         if (!$product->is_active) {
             abort(404);
         }
+
         if ($product->stok < 1) {
-            abort(404);
+            return back()->with('error', 'Stok untuk ' . $product->nama_produk . ' sedang habis.');
         }
 
         $inputQty = (int) $request->input('qty', 1);
@@ -192,7 +193,7 @@ class KeranjangController extends Controller
                         $stokTersedia = $isAktif ? (int) $product->stok : 0;
                         $qtyBeli = (int) $item['qty'];
 
-                        if ($stokTersedia < $qtyBeli) {
+                        if (!$product || $stokTersedia < $qtyBeli) {
                             $nama = $product ? $product->nama_produk : $item['nama_produk'];
                             throw new \RuntimeException("Stok untuk {$nama} tidak mencukupi. Silakan sesuaikan jumlah di keranjang.");
                         }
@@ -269,6 +270,9 @@ class KeranjangController extends Controller
             );
         } catch (\RuntimeException $e) {
             return back()->withInput()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withInput()->with('error', 'Terjadi kesalahan saat memproses pesanan. Silakan coba lagi.');
         }
 
         session()->forget('cart');
