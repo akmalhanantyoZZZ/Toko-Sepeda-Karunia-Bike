@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,9 +24,9 @@ class KeranjangController extends Controller
     {
         $cart = session('cart', []);
         $productIds = array_keys($cart);
-        $products = Product::whereIn('id', $productIds)
-            ->get()
-            ->keyBy('id');
+        $products = empty($productIds)
+            ? collect()
+            : Product::whereIn('id', $productIds)->get()->keyBy('id');
 
         $subtotal = 0;
         $totalBeratGram = 0;
@@ -251,6 +252,7 @@ class KeranjangController extends Controller
                         $produkItem->decrement('stok', $qtyItem);
                     }
 
+                    /** @var User|null $user */
                     $user = Auth::user();
                     if ($user) {
                         $dataUser = [];

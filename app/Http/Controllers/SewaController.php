@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Rental;
 use App\Models\Service;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -91,6 +92,7 @@ class SewaController extends Controller
 
                 $product->decrement('stok_sewa', 1);
 
+                /** @var User|null $user */
                 $user = Auth::user();
                 if ($user && empty($user->no_wa)) {
                     $user->update(['no_wa' => $validated['no_wa']]);
