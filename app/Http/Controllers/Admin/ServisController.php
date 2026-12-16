@@ -4,225 +4,210 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Service;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 class ServisController extends Controller
 {
     public function index(Request $request)
     {
-        $status = (string) $request->query('status', 'semua');
         $search = trim((string) $request->query('q', ''));
+        $statusFilter = strtolower(trim((string) $request->query('status', '')));
 
-        $allServices = Service::latest()->get();
+        $items = collect();
 
-        $counts = [
-            'semua'          => $allServices->count(),
-            'menunggu'       => $allServices->filter(fn ($s) => in_array($this->resolveStep($s->step ?? $s->status_servis ?? 1), [1, 2], true))->count(),
-            'dikerjakan'     => $allServices->filter(fn ($s) => $this->resolveStep($s->step ?? $s->status_servis ?? 1) === 3)->count(),
-            'selesai_servis' => $allServices->filter(fn ($s) => $this->resolveStep($s->step ?? $s->status_servis ?? 1) === 4 && strtolower((string) ($s->status_servis ?? '')) !== 'sudah_diambil')->count(),
-            'sudah_diambil'  => $allServices->filter(fn ($s) => strtolower((string) ($s->status_servis ?? '')) === 'sudah_diambil')->count(),
-        ];
+        if (Schema::hasTable('services') && Service::query()->exists()) {
+            $query = Service::query();
 
-        $filteredServices = $allServices->filter(function ($service) use ($status, $search) {
-            $step = $this->resolveStep($service->step ?? $service->status_servis ?? 1);
-            $rawStatus = strtolower((string) ($service->status_servis ?? ''));
-
-            $matchStatus = match (strtolower($status)) {
-                '', 'semua'                      => true,
-                'menunggu'                       => in_array($step, [1, 2], true),
-                'dikerjakan'                     => $step === 3,
-                'selesai_servis', 'siap_diambil' => $step === 4 && $rawStatus !== 'sudah_diambil',
-                'sudah_diambil'                  => $rawStatus === 'sudah_diambil',
-                default                          => true,
-            };
-
-            if (! $matchStatus) {
-                return false;
+            if ($statusFilter !== '' && $statusFilter !== 'semua' && Schema::hasColumn('services', 'status_servis')) {
+                if ($statusFilter === 'dikerjakan') {
+                    $query->whereIn('status_servis', ['dikerjakan', 'diproses', '3']);
+                } elseif ($statusFilter === 'antrean') {
+                    $query->whereIn('status_servis', ['menunggu', 'antrean', 'antrean_masuk', '1']);
+                } elseif ($statusFilter === 'cek') {
+                    $query->whereIn('status_servis', ['dikonfirmasi', 'cek_mekanik', 'dicek', '2']);
+                } elseif ($statusFilter === 'selesai') {
+                    $query->whereIn('status_servis', ['selesai', 'siap_diambil', '4']);
+                } else {
+                    $query->where('status_servis', $statusFilter);
+                }
             }
 
-            if ($search === '') {
-                return true;
+            if ($search !== '') {
+                $query->where(function ($q) use ($search) {
+                    $like = '%' . $search . '%';
+                    if (Schema::hasColumn('services', 'kode_servis')) {
+                        $q->orWhere('kode_servis', 'like', $like);
+                    }
+                    if (Schema::hasColumn('services', 'nama_pelanggan')) {
+                        $q->orWhere('nama_pelanggan', 'like', $like);
+                    }
+                    if (Schema::hasColumn('services', 'jenis_sepeda')) {
+                        $q->orWhere('jenis_sepeda', 'like', $like);
+                    }
+                });
             }
 
-            $needle = mb_strtolower($search);
-            $haystack = mb_strtolower(implode(' ', [
-                $service->kode_servis ?? '',
-                $service->nama_pelanggan ?? '',
-                $service->jenis_sepeda ?? '',
-                $service->no_wa ?? '',
-            ]));
+            $items = $query->orderBy('id')->get()->map(function ($row) {
+                $st = strtolower((string) ($row->status_servis ?? 'menunggu'));
+                $isDikerjakan = in_array($st, ['dikerjakan', 'diproses', '3'], true);
+                $isSelesai = in_array($st, ['selesai', 'siap_diambil', '4'], true);
 
-            return str_contains($haystack, $needle);
-        })->values();
+                $statusLabel = match (true) {
+                    $isDikerjakan => 'Dikerjakan',
+                    $isSelesai => 'Selesai',
+                    in_array($st, ['dikonfirmasi', 'cek_mekanik', 'dicek', '2'], true) => 'Cek Mekanik',
+                    default => 'Antrean Masuk',
+                };
 
-        $perPage = 10;
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
-        $services = new LengthAwarePaginator(
-            $filteredServices->forPage($currentPage, $perPage)->values(),
-            $filteredServices->count(),
-            $perPage,
-            $currentPage,
-            [
-                'path'  => $request->url(),
-                'query' => $request->query(),
-            ]
-        );
+                $tanggalAntar = isset($row->tanggal_booking)
+                    ? Carbon::parse($row->tanggal_booking)->translatedFormat('j M Y')
+                    : (isset($row->created_at) ? Carbon::parse($row->created_at)->translatedFormat('j M Y') : '5 Des 2026');
 
-        $statusCounts = $counts;
+                $estimasi = isset($row->estimasi_selesai)
+                    ? Carbon::parse($row->estimasi_selesai)->translatedFormat('j M Y')
+                    : '7 Des 2026';
 
-        return view('admin.servis.index', compact(
-            'services',
-            'status',
-            'search',
-            'counts',
-            'statusCounts'
-        ));
+                $keluhan = $row->catatan_mekanik ?? $row->catatan ?? $row->keluhan ?? '-';
+
+                return (object) [
+                    'id' => $row->id,
+                    'kode' => $row->kode_servis ?? ('SV-' . str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
+                    'pelanggan' => $row->nama_pelanggan ?? 'Pelanggan',
+                    'sepeda' => $row->jenis_sepeda ?? 'Unit Sepeda',
+                    'keluhan' => $keluhan,
+                    'tanggal_antar' => $tanggalAntar,
+                    'status_label' => $statusLabel,
+                    'status_key' => $isDikerjakan ? 'dikerjakan' : ($isSelesai ? 'selesai' : 'antrean'),
+                    'estimasi' => $estimasi,
+                    'detail_url' => route('admin.servis.show', $row->id),
+                ];
+            });
+        } else {
+            $items = collect([
+                (object) [
+                    'id' => null,
+                    'kode' => 'SV-0007',
+                    'pelanggan' => 'Alin',
+                    'sepeda' => 'Polygon Xtrada 7',
+                    'keluhan' => 'Penggantian rantai & setel rem',
+                    'tanggal_antar' => '5 Des 2026',
+                    'status_label' => 'Dikerjakan',
+                    'status_key' => 'dikerjakan',
+                    'estimasi' => '7 Des 2026',
+                    'detail_url' => route('admin.servis.show-kode', ['kode' => 'SV-0007']),
+                ],
+                (object) [
+                    'id' => null,
+                    'kode' => 'SV-0008',
+                    'pelanggan' => 'Bagus Setiawan',
+                    'sepeda' => 'United Trifold 8S',
+                    'keluhan' => 'Servis rutin & ganti ban dalam',
+                    'tanggal_antar' => '6 Des 2026',
+                    'status_label' => 'Antrean Masuk',
+                    'status_key' => 'antrean',
+                    'estimasi' => '8 Des 2026',
+                    'detail_url' => route('admin.servis.show-kode', ['kode' => 'SV-0008']),
+                ],
+            ]);
+
+            if ($statusFilter !== '' && $statusFilter !== 'semua') {
+                $items = $items->filter(fn ($item) => $item->status_key === $statusFilter)->values();
+            }
+
+            if ($search !== '') {
+                $needle = mb_strtolower($search);
+                $items = $items->filter(function ($item) use ($needle) {
+                    return str_contains(mb_strtolower($item->kode), $needle)
+                        || str_contains(mb_strtolower($item->pelanggan), $needle)
+                        || str_contains(mb_strtolower($item->sepeda), $needle);
+                })->values();
+            }
+        }
+
+        return view('admin.servis.index', compact('items', 'search', 'statusFilter'));
+    }
+
+    public function showByKode(string $kode)
+    {
+        $kodeBersih = strtoupper(trim($kode));
+        $service = null;
+
+        if (Schema::hasTable('services')) {
+            if (Schema::hasColumn('services', 'kode_servis')) {
+                $service = Service::whereRaw('UPPER(kode_servis) = ?', [$kodeBersih])->first();
+            }
+
+            if (! $service && preg_match('/^SV-0*(\d+)$/i', $kodeBersih, $matches)) {
+                $service = Service::find((int) $matches[1]);
+            }
+        }
+
+        if (! $service) {
+            $service = (object) [
+                'id' => null,
+                'kode_servis' => $kodeBersih !== '' ? $kodeBersih : 'SV-0007',
+                'nama_pelanggan' => 'Alin',
+                'no_wa' => '081234567890',
+                'jenis_sepeda' => 'Polygon Xtrada 7',
+                'tanggal_booking' => '2026-12-05',
+                'keluhan' => 'Rantai loncat saat pindah gigi dan rem belakang kurang pakem.',
+                'status_servis' => 'dikerjakan',
+                'estimasi_selesai' => '2026-12-07',
+                'estimasi_biaya' => 85000,
+                'catatan_mekanik' => 'Penggantian rantai dan setel rem',
+            ];
+        }
+
+        return view('admin.servis.show', compact('service'));
     }
 
     public function show(Service $service)
     {
-        if (method_exists($service, 'user')) {
-            $service->loadMissing('user');
-        }
-
-        $tanggalMasuk = $service->tanggal_antar
-            ?? $service->tanggal_servis
-            ?? $service->created_at;
-
-        $estimasiRaw = $service->estimasi_date
-            ?? $service->estimasi_selesai
-            ?? null;
-
-        $service->kode_servis    = $service->kode_servis ?? $service->kode_booking ?? ('SV-' . str_pad((string) $service->id, 4, '0', STR_PAD_LEFT));
-        $service->nama_pelanggan = $service->nama_pelanggan ?? $service->user?->name ?? 'Pelanggan';
-        $service->jenis_sepeda   = $service->jenis_sepeda ?? $service->tipe_sepeda ?? $service->merk_sepeda ?? '-';
-        $service->tanggal_antar  = $this->formatTanggalIndo($tanggalMasuk) ?? '-';
-        $service->keluhan_awal   = $service->keluhan_awal ?? $service->keluhan ?? '-';
-        $service->estimasi_date  = $estimasiRaw ? Carbon::parse($estimasiRaw)->format('Y-m-d') : '';
-        $service->estimasi       = $this->formatTanggalIndo($estimasiRaw) ?? 'Belum ditentukan';
-        $service->biaya          = (int) ($service->biaya ?? $service->estimasi_biaya ?? 0);
-        $service->catatan        = $service->catatan ?? $service->catatan_admin ?? '';
-        $service->step           = $this->resolveStep($service->step ?? $service->status_servis ?? 1);
-
-        return view('admin.servis.show', [
-            'servis' => $service,
-        ]);
+        return view('admin.servis.show', compact('service'));
     }
 
     public function update(Request $request, Service $service)
     {
         $validated = $request->validate([
-            'step'              => ['nullable', 'integer', 'between:1,4'],
-            'status_servis'     => ['nullable', 'string', 'max:50'],
-            'estimasi_date'     => ['nullable', 'date'],
-            'biaya'             => ['nullable', 'numeric', 'min:0'],
-            'estimasi_biaya'    => ['nullable', 'numeric', 'min:0'],
-            'catatan'           => ['nullable', 'string', 'max:1000'],
-            'status_pembayaran' => ['nullable', 'string', 'max:50'],
+            'tahap_servis' => ['required', 'integer', 'in:1,2,3,4'],
+            'estimasi_selesai' => ['nullable', 'date'],
+            'biaya_servis' => ['required', 'integer', 'min:0'],
+            'catatan_mekanik' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'tahap_servis.required' => 'Tahap servis wajib dipilih.',
+            'biaya_servis.required' => 'Biaya servis wajib diisi.',
+            'biaya_servis.min' => 'Biaya servis tidak boleh kurang dari 0.',
         ]);
 
-        $table = $service->getTable();
-        $data  = [];
-
-        if (isset($validated['step'])) {
-            if (Schema::hasColumn($table, 'step')) {
-                $data['step'] = (int) $validated['step'];
-            }
-            if (Schema::hasColumn($table, 'status_servis')) {
-                $data['status_servis'] = $this->mapStepToStatus((int) $validated['step'], $table);
-            }
-        } elseif (! empty($validated['status_servis']) && Schema::hasColumn($table, 'status_servis')) {
-            $data['status_servis'] = $validated['status_servis'];
-        }
-
-        if (array_key_exists('estimasi_date', $validated)) {
-            if (Schema::hasColumn($table, 'estimasi_date')) {
-                $data['estimasi_date'] = $validated['estimasi_date'];
-            } elseif (Schema::hasColumn($table, 'estimasi_selesai')) {
-                $data['estimasi_selesai'] = $validated['estimasi_date'];
-            }
-        }
-
-        $biayaInput = $validated['biaya'] ?? $validated['estimasi_biaya'] ?? null;
-        if ($biayaInput !== null) {
-            if (Schema::hasColumn($table, 'biaya')) {
-                $data['biaya'] = (int) $biayaInput;
-            } elseif (Schema::hasColumn($table, 'estimasi_biaya')) {
-                $data['estimasi_biaya'] = (int) $biayaInput;
-            }
-        }
-
-        if (array_key_exists('catatan', $validated)) {
-            if (Schema::hasColumn($table, 'catatan')) {
-                $data['catatan'] = $validated['catatan'];
-            } elseif (Schema::hasColumn($table, 'catatan_admin')) {
-                $data['catatan_admin'] = $validated['catatan'];
-            }
-        }
-
-        if (! empty($validated['status_pembayaran']) && Schema::hasColumn($table, 'status_pembayaran')) {
-            $data['status_pembayaran'] = $validated['status_pembayaran'];
-        }
-
-        $service->update($data);
-
-        return back()->with('success', 'Perubahan servis berhasil disimpan');
-    }
-
-    private function resolveStep(mixed $status): int
-    {
-        if (is_numeric($status)) {
-            return max(1, min(4, (int) $status));
-        }
-
-        return match (strtolower(trim((string) $status))) {
-            '2', 'dicek', 'cek_mekanik', 'cek mekanik', 'pengecekan' => 2,
-            '3', 'dikerjakan', 'sedang_dikerjakan', 'sedang dikerjakan', 'dalam pengerjaan', 'proses' => 3,
-            '4', 'selesai', 'selesai_servis', 'siap_diambil', 'siap diambil', 'diambil' => 4,
-            default => 1,
+        $statusServis = match ((int) $validated['tahap_servis']) {
+            1 => 'menunggu',
+            2 => 'dikonfirmasi',
+            3 => 'dikerjakan',
+            4 => 'selesai',
+            default => 'menunggu',
         };
-    }
 
-    private function mapStepToStatus(int $step, string $table): string
-    {
-        $defaultMap = [
-            1 => 'antrean_masuk',
-            2 => 'cek_mekanik',
-            3 => 'sedang_dikerjakan',
-            4 => 'selesai_servis',
+        $dataUpdate = [
+            'status_servis' => $statusServis,
+            'estimasi_biaya' => (int) $validated['biaya_servis'],
         ];
 
-        try {
-            $column = DB::selectOne("SHOW COLUMNS FROM `{$table}` LIKE 'status_servis'");
-            if ($column && str_starts_with(strtolower($column->Type), 'enum(')) {
-                preg_match_all("/'([^']+)'/", $column->Type, $matches);
-                $allowed = $matches[1] ?? [];
-                foreach ($allowed as $option) {
-                    if ($this->resolveStep($option) === $step) {
-                        return $option;
-                    }
-                }
-            }
-        } catch (\Throwable) {
-            // Gunakan mapping default jika bukan MySQL ENUM
+        if (Schema::hasColumn('services', 'estimasi_selesai')) {
+            $dataUpdate['estimasi_selesai'] = $validated['estimasi_selesai'];
         }
 
-        return $defaultMap[$step] ?? 'antrean_masuk';
-    }
-
-    private function formatTanggalIndo(mixed $value): ?string
-    {
-        if (empty($value)) {
-            return null;
+        if (Schema::hasColumn('services', 'catatan_mekanik')) {
+            $dataUpdate['catatan_mekanik'] = $validated['catatan_mekanik'];
+        } elseif (Schema::hasColumn('services', 'catatan')) {
+            $dataUpdate['catatan'] = $validated['catatan_mekanik'];
         }
 
-        $date  = Carbon::parse($value);
-        $bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $service->update($dataUpdate);
 
-        return $date->day . ' ' . $bulan[$date->month - 1] . ' ' . $date->year;
+        return redirect()
+            ->route('admin.servis.show', $service->id)
+            ->with('success', 'Data servis ' . ($service->kode_servis ?? ('SV-' . $service->id)) . ' berhasil diperbarui.');
     }
 }
