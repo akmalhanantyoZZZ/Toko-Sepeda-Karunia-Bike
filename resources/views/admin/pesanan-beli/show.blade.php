@@ -61,6 +61,8 @@
         $isProdukActive = request()->routeIs('admin.produk.*');
         $isPesananBeliActive = request()->routeIs('admin.pesanan-beli.*');
         $isPesananSewaActive = request()->routeIs('admin.pesanan-sewa.*');
+        $isServisActive = request()->routeIs('admin.servis.*');
+        $isPengaturanActive = request()->routeIs('admin.pengaturan.*');
     @endphp
 
     <div class="min-h-screen flex">
@@ -100,7 +102,7 @@
                                 <span>Pesanan Sewa</span>
                             </a>
 
-                            <a href="{{ route('servis.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
+                            <a href="{{ route('admin.servis.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $isServisActive ? 'nav-item-active shadow-xs' : 'nav-item-idle' }}">
                                 <span class="material-symbols-outlined text-[20px]">build</span>
                                 <span>Servis</span>
                             </a>
@@ -115,7 +117,7 @@
                     <div>
                         <p class="px-3 mb-2 text-[11px] font-bold tracking-wider uppercase text-[var(--text-muted)]">SISTEM</p>
                         <nav class="space-y-1">
-                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
+                            <a href="{{ route('admin.pengaturan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $isPengaturanActive ? 'nav-item-active shadow-xs' : 'nav-item-idle' }}">
                                 <span class="material-symbols-outlined text-[20px]">settings</span>
                                 <span>Pengaturan</span>
                             </a>

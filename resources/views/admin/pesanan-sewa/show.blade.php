@@ -62,6 +62,7 @@
         $isProdukActive = request()->routeIs('admin.produk.*');
         $isPesananBeliActive = request()->routeIs('admin.pesanan-beli.*');
         $isPesananSewaActive = request()->routeIs('admin.pesanan-sewa.*');
+        $isServisActive = request()->routeIs('admin.servis.*');
         $selectedStep = old('status_sewa', $sewa['status_sewa']);
     @endphp
 
@@ -102,7 +103,7 @@
                                 <span>Pesanan Sewa</span>
                             </a>
 
-                            <a href="{{ route('servis.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
+                            <a href="{{ route('admin.servis.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors {{ $isServisActive ? 'nav-item-active shadow-xs' : 'nav-item-idle' }}">
                                 <span class="material-symbols-outlined text-[20px]">build</span>
                                 <span>Servis</span>
                             </a>

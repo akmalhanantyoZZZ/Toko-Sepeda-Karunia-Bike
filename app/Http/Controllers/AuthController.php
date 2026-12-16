@@ -62,41 +62,29 @@ class AuthController extends Controller
         $user = User::where('email', $email)->first();
 
         if ($portal === 'admin') {
-            if ($email === 'admin@toko.com') {
-                if (!$user) {
-                    $user = new User();
-                    $user->name = $name;
-                    $user->email = $email;
-                    $user->password = Hash::make(Str::random(24));
-                }
-                $user->role = 'admin';
-                $user->save();
-            }
-
             if (!$user || $user->role !== 'admin') {
                 return redirect()->route('admin.login')->with('access_denied', $email);
             }
 
             Auth::login($user, true);
             $request->session()->regenerate();
-            $request->session()->forget('url.intended');
 
-            return redirect()->route('admin.dashboard');
+            return redirect()->intended(route('admin.produk.index'));
         }
 
         if (!$user) {
-            $user = new User();
-            $user->name = $name;
-            $user->email = $email;
-            $user->role = 'customer';
-            $user->password = Hash::make(Str::random(24));
-            $user->save();
+            $user = User::create([
+                'name' => $name,
+                'email' => $email,
+                'role' => 'customer',
+                'password' => Hash::make(Str::random(24)),
+            ]);
         }
 
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        return redirect('/');
+        return redirect()->intended('/');
     }
 
     public function logout(Request $request)

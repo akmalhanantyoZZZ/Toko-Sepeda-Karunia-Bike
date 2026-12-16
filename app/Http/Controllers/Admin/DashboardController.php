@@ -207,6 +207,35 @@ class DashboardController extends Controller
             )->values();
         }
 
+        $servisNotifUrl = route('admin.servis.show-kode', ['kode' => 'SV-0007']);
+        if (Schema::hasTable('services')) {
+            $srvTarget = Schema::hasColumn('services', 'kode_servis')
+                ? DB::table('services')->where('kode_servis', 'SV-0007')->first()
+                : null;
+
+            if ($srvTarget && isset($srvTarget->id)) {
+                $servisNotifUrl = route('admin.servis.show', ['service' => $srvTarget->id]);
+            }
+        }
+
+        $notifikasiAdmin = [
+            [
+                'title' => 'Pesanan Baru BL-0021',
+                'subtitle' => 'Alinda Cahyani • Rp 7.250.000',
+                'url' => route('admin.pesanan-beli.show', ['kode' => 'BL-0021']),
+            ],
+            [
+                'title' => 'Sewa Menunggu SW-0012',
+                'subtitle' => 'Alin • Polygon Xtrada 7 (3 hari)',
+                'url' => route('admin.pesanan-sewa.show', ['kode' => 'SW-0012']),
+            ],
+            [
+                'title' => 'Servis SV-0007 Dikerjakan',
+                'subtitle' => 'Estimasi selesai 7 Des 2026',
+                'url' => $servisNotifUrl,
+            ],
+        ];
+
         return view('admin.dashboard', compact(
             'search',
             'kpis',
@@ -215,7 +244,8 @@ class DashboardController extends Controller
             'layananStats',
             'pesananTerbaru',
             'servisTindakan',
-            'sewaMenungguKonfirmasi'
+            'sewaMenungguKonfirmasi',
+            'notifikasiAdmin'
         ));
     }
 }
