@@ -40,7 +40,7 @@ class DashboardController extends Controller
                 ? DB::table('services')->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses'])->count()
                 : DB::table('services')->count();
             $servisPerluTindakanCount = Schema::hasColumn('services', 'status_servis')
-                ? DB::table('services')->whereIn('status_servis', ['menunggu', 'dikerjakan', 'diproses'])->count()
+                ? DB::table('services')->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses'])->count()
                 : min(3, $servisBerjalan);
         }
 
@@ -103,7 +103,7 @@ class DashboardController extends Controller
                     $isDone = in_array($statusRaw, ['selesai', 'completed', 'lunas'], true);
 
                     return (object) [
-                        'kode' => $row->kode_order ?? ('BL-' . str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
+                        'kode' => $row->kode_order ?? ('BL-'.str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
                         'pelanggan' => $row->nama_penerima ?? $row->nama_pelanggan ?? 'Pelanggan',
                         'total' => (int) ($row->total_harga ?? $row->total ?? 0),
                         'status' => $isDone ? 'Selesai' : ucfirst(str_replace('_', ' ', $statusRaw)),
@@ -131,7 +131,7 @@ class DashboardController extends Controller
         if (Schema::hasTable('services')) {
             $query = DB::table('services');
             if (Schema::hasColumn('services', 'status_servis')) {
-                $query->whereIn('status_servis', ['menunggu', 'dikerjakan', 'diproses', 'antrean']);
+                $query->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses', 'antrean']);
             }
             $rows = $query->orderByDesc('id')->limit(3)->get();
             if ($rows->isNotEmpty()) {
@@ -142,10 +142,10 @@ class DashboardController extends Controller
                     $pelanggan = $row->nama_pelanggan ?? 'Pelanggan';
 
                     return (object) [
-                        'kode' => $row->kode_servis ?? ('SV-' . str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
-                        'status' => $inProgress ? 'Dikerjakan' : 'Antrean Masuk',
+                        'kode' => $row->kode_servis ?? ('SV-'.str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
+                        'status' => $inProgress ? 'Dikerjakan' : ($st === 'dikonfirmasi' ? 'Cek Mekanik' : 'Antrean Masuk'),
                         'status_color' => $inProgress ? 'text-[#C84B11]' : 'text-[#6B7280]',
-                        'meta' => $sepeda . ' • ' . $pelanggan,
+                        'meta' => $sepeda.' • '.$pelanggan,
                     ];
                 });
             }
@@ -182,12 +182,12 @@ class DashboardController extends Controller
                         }
                     }
                     $tgl = isset($row->tanggal_mulai)
-                        ? 'Mulai ' . Carbon::parse($row->tanggal_mulai)->translatedFormat('j M Y')
+                        ? 'Mulai '.Carbon::parse($row->tanggal_mulai)->translatedFormat('j M Y')
                         : 'Menunggu jadwal';
 
                     return (object) [
-                        'kode' => $row->kode_sewa ?? ('SW-' . str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
-                        'meta' => $productName . ' • ' . $customerName,
+                        'kode' => $row->kode_sewa ?? ('SW-'.str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
+                        'meta' => $productName.' • '.$customerName,
                         'jadwal' => $tgl,
                     ];
                 });
@@ -196,14 +196,11 @@ class DashboardController extends Controller
 
         if ($search !== '') {
             $needle = mb_strtolower($search);
-            $pesananTerbaru = $pesananTerbaru->filter(fn ($item) =>
-                str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->pelanggan), $needle)
+            $pesananTerbaru = $pesananTerbaru->filter(fn ($item) => str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->pelanggan), $needle)
             )->values();
-            $servisTindakan = $servisTindakan->filter(fn ($item) =>
-                str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->meta), $needle)
+            $servisTindakan = $servisTindakan->filter(fn ($item) => str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->meta), $needle)
             )->values();
-            $sewaMenungguKonfirmasi = $sewaMenungguKonfirmasi->filter(fn ($item) =>
-                str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->meta), $needle)
+            $sewaMenungguKonfirmasi = $sewaMenungguKonfirmasi->filter(fn ($item) => str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->meta), $needle)
             )->values();
         }
 
