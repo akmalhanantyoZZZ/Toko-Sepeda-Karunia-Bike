@@ -115,11 +115,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </a>
 
+      @php
+        $diDetailProduk = request()->routeIs('produk.detail');
+        $menuSepedaAktif = request()->is('beli-sepeda*') || ($diDetailProduk && ! ($isAksesori ?? false));
+        $menuAksesoriAktif = request()->is('aksesori*', 'beli-aksesori*', 'detail-aksesori*') || ($diDetailProduk && ($isAksesori ?? false));
+      @endphp
       <nav class="flex items-center gap-7" aria-label="Menu utama">
         <a href="{{ url('/') }}" class="font-label text-label-md {{ request()->is('/') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Beranda</a>
-        <a href="{{ url('/beli-sepeda') }}" class="font-label text-label-md {{ request()->is('beli-sepeda*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Beli Sepeda</a>
+        <a href="{{ url('/beli-sepeda') }}" class="font-label text-label-md {{ $menuSepedaAktif ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Beli Sepeda</a>
         <a href="{{ url('/servis') }}" class="font-label text-label-md {{ request()->is('servis*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Servis</a>
-        <a href="{{ url('/aksesori') }}" class="font-label text-label-md {{ request()->is('aksesori*', 'detail-aksesori*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Aksesori</a>
+        <a href="{{ url('/aksesori') }}" class="font-label text-label-md {{ $menuAksesoriAktif ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Aksesori</a>
         <a href="{{ url('/sewa-sepeda') }}" class="font-label text-label-md {{ request()->is('sewa-sepeda*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Sewa Sepeda</a>
         <a href="{{ url('/cek-status') }}" class="font-label text-label-md {{ request()->is('cek-status*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Cek Status</a>
       </nav>
@@ -129,7 +134,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         @php
           $cartCount = collect(session('cart', []))->sum('qty');
         @endphp
-        <a href="{{ url('/keranjang') }}" title="Lihat Keranjang" aria-label="Keranjang Belanja" class="relative w-10 h-10 rounded-full border border-border-orange-subtle hover:border-primary-orange bg-surface-card flex items-center justify-center text-charcoal hover:text-primary-orange transition-colors">
+        <a href="{{ url('/keranjang') }}" title="Lihat Keranjang" aria-label="Keranjang Belanja" class="relative w-10 h-10 rounded-full border hover:border-primary-orange flex items-center justify-center hover:text-primary-orange transition-colors {{ request()->is('keranjang*') ? 'border-primary-orange bg-light-orange-tint text-primary-orange' : 'border-border-orange-subtle bg-surface-card text-charcoal' }}">
           <span class="material-symbols-outlined text-xl">shopping_cart</span>
           <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center">{{ $cartCount }}</span>
         </a>

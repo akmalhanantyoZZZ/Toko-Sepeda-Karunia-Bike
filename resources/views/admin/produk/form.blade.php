@@ -278,7 +278,7 @@
                             id="spesifikasi"
                             name="spesifikasi"
                             rows="4"
-                            placeholder="Detail frame, drivetrain, ukuran, atau material..."
+                            placeholder="Satu baris satu spesifikasi, contoh:&#10;Frame: ALX XC Sport Alloy&#10;Rem: Shimano MT201 Hydraulic"
                             class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
                         >{{ $spesifikasiVal }}</textarea>
                     </div>

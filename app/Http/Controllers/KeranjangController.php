@@ -26,7 +26,7 @@ class KeranjangController extends Controller
         $productIds = array_keys($cart);
         $products = empty($productIds)
             ? collect()
-            : Product::whereIn('id', $productIds)->get()->keyBy('id');
+            : Product::with('primaryImage')->whereIn('id', $productIds)->get()->keyBy('id');
 
         $subtotal = 0;
         $totalBeratGram = 0;
@@ -46,22 +46,27 @@ class KeranjangController extends Controller
 
     public function tambah(Request $request, Product $product)
     {
-        if (!$product->is_active) {
+        if (! $product->is_active) {
             abort(404);
         }
 
         if ($product->stok < 1) {
-            return back()->with('error', 'Stok untuk ' . $product->nama_produk . ' sedang habis.');
+            return back()->with('error', 'Stok untuk '.$product->nama_produk.' sedang habis.');
         }
 
         $inputQty = (int) $request->input('qty', 1);
         $qty = max(1, min($inputQty, $product->stok));
         $cart = session('cart', []);
         $productId = $product->id;
+        $beliSekarang = $request->input('aksi') === 'beli';
+        $existingQty = $cart[$productId]['qty'] ?? 0;
+
+        if (! $beliSekarang && $existingQty >= $product->stok) {
+            return back()->with('error', 'Semua stok '.$product->nama_produk.' sudah ada di keranjangmu.');
+        }
 
         if (isset($cart[$productId])) {
-            $existingQty = $cart[$productId]['qty'];
-            $newQty = $existingQty + $qty;
+            $newQty = $beliSekarang ? $qty : $existingQty + $qty;
             $cart[$productId]['qty'] = min($newQty, $product->stok);
         } else {
             $imgPath = $product->primaryImage?->image_path ?? $product->gambar;
@@ -77,15 +82,20 @@ class KeranjangController extends Controller
 
         session(['cart' => $cart]);
 
-        $pesan = $product->nama_produk . ' (' . $qty . ' unit) berhasil ditambahkan ke keranjang.';
-        return back()->with('success', $pesan);
+        if ($beliSekarang) {
+            return redirect()->route('checkout.index');
+        }
+
+        $qtyDitambahkan = $cart[$productId]['qty'] - $existingQty;
+
+        return back()->with('success', $qtyDitambahkan.'x '.$product->nama_produk.' ditambahkan ke keranjang');
     }
 
     public function updateQty(Request $request, int $productId)
     {
         $cart = session('cart', []);
 
-        if (!isset($cart[$productId])) {
+        if (! isset($cart[$productId])) {
             return back();
         }
 
@@ -94,10 +104,10 @@ class KeranjangController extends Controller
         $qty = (int) $request->input('qty', 1);
 
         if ($qty <= 0) {
-            unset($cart[$productId]);
-        } else {
-            $cart[$productId]['qty'] = min($qty, $maxStok);
+            return $this->hapus($productId);
         }
+
+        $cart[$productId]['qty'] = min($qty, $maxStok);
 
         session(['cart' => $cart]);
 
@@ -115,8 +125,8 @@ class KeranjangController extends Controller
 
     public function showCheckout()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login')->with('error', 'Silakan masuk terlebih dahulu untuk melanjutkan ke halaman checkout.');
+        if (! Auth::check()) {
+            return redirect()->guest(route('login'))->with('error', 'Silakan masuk terlebih dahulu untuk melanjutkan ke halaman checkout.');
         }
 
         $cart = session('cart', []);
@@ -142,7 +152,7 @@ class KeranjangController extends Controller
 
     public function checkout(Request $request)
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return redirect()->route('login')->with('error', 'Silakan masuk terlebih dahulu untuk menyelesaikan pesanan.');
         }
 
@@ -194,7 +204,7 @@ class KeranjangController extends Controller
                         $stokTersedia = $isAktif ? (int) $product->stok : 0;
                         $qtyBeli = (int) $item['qty'];
 
-                        if (!$product || $stokTersedia < $qtyBeli) {
+                        if (! $product || $stokTersedia < $qtyBeli) {
                             $nama = $product ? $product->nama_produk : $item['nama_produk'];
                             throw new \RuntimeException("Stok untuk {$nama} tidak mencukupi. Silakan sesuaikan jumlah di keranjang.");
                         }
@@ -209,7 +219,7 @@ class KeranjangController extends Controller
                     }
 
                     do {
-                        $kodeOrder = 'BL-' . strtoupper(Str::random(5));
+                        $kodeOrder = 'BL-'.strtoupper(Str::random(5));
                     } while (Order::where('kode_order', $kodeOrder)->exists());
 
                     if ($metodePengiriman === 'ambil_toko') {
@@ -262,7 +272,7 @@ class KeranjangController extends Controller
                         if (empty($user->alamat) && $metodePengiriman !== 'ambil_toko') {
                             $dataUser['alamat'] = $alamatFinal;
                         }
-                        if (!empty($dataUser)) {
+                        if (! empty($dataUser)) {
                             $user->update($dataUser);
                         }
                     }
@@ -274,6 +284,7 @@ class KeranjangController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             report($e);
+
             return back()->withInput()->with('error', 'Terjadi kesalahan saat memproses pesanan. Silakan coba lagi.');
         }
 

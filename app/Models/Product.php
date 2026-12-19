@@ -27,4 +27,39 @@ class Product extends Model
     {
         return $this->hasMany(Rental::class);
     }
+
+    /**
+     * Ubah teks spesifikasi (satu baris "Nama: nilai" per item) menjadi baris tabel,
+     * lalu lengkapi dengan merek dan berat kalau admin belum menuliskannya.
+     *
+     * @return list<array{label: string|null, nilai: string}>
+     */
+    public function daftarSpesifikasi(): array
+    {
+        $daftar = [];
+
+        foreach (preg_split('/\R/', (string) $this->spesifikasi) as $baris) {
+            $baris = trim($baris);
+            if ($baris === '') {
+                continue;
+            }
+
+            [$label, $nilai] = array_pad(array_map('trim', explode(':', $baris, 2)), 2, '');
+            $daftar[] = $label !== '' && $nilai !== ''
+                ? ['label' => $label, 'nilai' => $nilai]
+                : ['label' => null, 'nilai' => $baris];
+        }
+
+        $labelTertulis = array_map(fn (array $item): string => strtolower((string) $item['label']), $daftar);
+
+        if ($this->merek && ! in_array('merek', $labelTertulis, true)) {
+            $daftar[] = ['label' => 'Merek', 'nilai' => $this->merek];
+        }
+
+        if ($this->berat_gram && ! in_array('berat', $labelTertulis, true)) {
+            $daftar[] = ['label' => 'Berat', 'nilai' => number_format($this->berat_gram, 0, ',', '.').' gram'];
+        }
+
+        return $daftar;
+    }
 }
