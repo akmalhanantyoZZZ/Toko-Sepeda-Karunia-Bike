@@ -1,0 +1,114 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Product;
+use App\Models\Rental;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class AdminRentalStatusTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function rentalSteps(): array
+    {
+        return [
+            'menunggu konfirmasi' => ['Menunggu Konfirmasi', 'menunggu_bayar'],
+            'dikonfirmasi' => ['Dikonfirmasi', 'siap_diambil'],
+            'sedang disewa' => ['Sedang Disewa', 'sedang_disewa'],
+            'selesai' => ['Selesai', 'selesai'],
+            'dibatalkan' => ['Dibatalkan', 'dibatalkan'],
+        ];
+    }
+
+    #[DataProvider('rentalSteps')]
+    public function test_admin_saves_every_rental_step(string $label, string $status): void
+    {
+        $rental = $this->createRental();
+
+        $this->actingAs($this->createUser('admin'))
+            ->put(route('admin.pesanan-sewa.update-status', $rental->kode_sewa), ['status_sewa' => $label])
+            ->assertRedirectToRoute('admin.pesanan-sewa.show', $rental->kode_sewa);
+
+        $this->assertSame($status, $rental->fresh()->status_sewa);
+    }
+
+    #[DataProvider('rentalSteps')]
+    public function test_rental_detail_shows_the_stored_status(string $label, string $status): void
+    {
+        $rental = $this->createRental(['status_sewa' => $status]);
+
+        $this->actingAs($this->createUser('admin'))
+            ->withSession(['sewa_status_'.$rental->kode_sewa => 'Status Lama'])
+            ->get(route('admin.pesanan-sewa.show', $rental->kode_sewa))
+            ->assertOk()
+            ->assertSee('name="status_sewa" value="'.$label.'"', false);
+    }
+
+    public function test_rental_detail_shows_the_booked_schedule_and_phone_number(): void
+    {
+        $rental = $this->createRental(['no_wa' => '085700001111']);
+
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.pesanan-sewa.show', $rental->kode_sewa))
+            ->assertOk()
+            ->assertSee('10 Jan – 12 Jan 2027 (2 hari)')
+            ->assertSee('https://wa.me/6285700001111', false);
+    }
+
+    public function test_customer_cannot_update_rental_status(): void
+    {
+        $rental = $this->createRental();
+
+        $this->actingAs($this->createUser('customer'))
+            ->put(route('admin.pesanan-sewa.update-status', $rental->kode_sewa), ['status_sewa' => 'Selesai'])
+            ->assertRedirectToRoute('admin.login');
+
+        $this->assertSame('menunggu_bayar', $rental->fresh()->status_sewa);
+    }
+
+    private function createUser(string $role): User
+    {
+        return User::query()->create([
+            'name' => 'Pengguna '.$role,
+            'email' => uniqid($role).'@example.test',
+            'password' => Hash::make('password'),
+            'role' => $role,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function createRental(array $attributes = []): Rental
+    {
+        $product = Product::query()->create([
+            'nama_produk' => 'Polygon Xtrada 7',
+            'kategori' => 'mtb',
+            'harga' => 5000000,
+            'stok' => 2,
+            'is_sewa' => true,
+            'harga_sewa_per_hari' => 50000,
+            'stok_sewa' => 2,
+        ]);
+
+        return Rental::query()->create([
+            'kode_sewa' => 'SW-TES01',
+            'user_id' => $this->createUser('customer')->id,
+            'product_id' => $product->id,
+            'no_wa' => '081234567890',
+            'tanggal_mulai' => '2027-01-10',
+            'durasi_hari' => 2,
+            'total_harga' => 100000,
+            'status_sewa' => 'menunggu_bayar',
+            ...$attributes,
+        ]);
+    }
+}
