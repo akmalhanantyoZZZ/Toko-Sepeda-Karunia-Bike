@@ -124,7 +124,7 @@
                                 <span>Servis</span>
                             </a>
 
-                            <a href="{{ route('cek-status') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
+                            <a href="{{ route('admin.pembayaran.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
                                 <span class="material-symbols-outlined text-[20px]">payments</span>
                                 <span>Pembayaran</span>
                             </a>
