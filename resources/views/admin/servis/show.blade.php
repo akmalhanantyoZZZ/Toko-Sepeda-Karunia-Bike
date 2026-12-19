@@ -42,7 +42,7 @@
                 'menunggu', 'antrean', 'antrean_masuk' => 1,
                 'cek_mekanik', 'dicek', 'dikonfirmasi' => 2,
                 'dikerjakan', 'diproses' => 3,
-                'siap_diambil', 'selesai' => 4,
+                'selesai_servis', 'sudah_diambil', 'siap_diambil', 'selesai' => 4,
                 default => 3,
             };
 
@@ -58,17 +58,17 @@
             'estimasi_selesai',
             isset($service->estimasi_selesai)
                 ? \Illuminate\Support\Carbon::parse($service->estimasi_selesai)->format('Y-m-d')
-                : '2026-12-07'
+                : ''
         );
 
         $estimasiTeks = old('estimasi_selesai')
             ? \Illuminate\Support\Carbon::parse(old('estimasi_selesai'))->translatedFormat('j M Y')
             : (isset($service->estimasi_selesai)
                 ? \Illuminate\Support\Carbon::parse($service->estimasi_selesai)->translatedFormat('j M Y')
-                : '7 Des 2026');
+                : '-');
 
         $biayaServis = (int) old('biaya_servis', $service->estimasi_biaya ?? $service->biaya_servis ?? 85000);
-        $catatanMekanik = old('catatan_mekanik', $service->catatan_mekanik ?? $service->catatan ?? 'Penggantian rantai dan setel rem');
+        $catatanMekanik = old('catatan_mekanik', $service->catatan_mekanik ?? $service->catatan ?? '');
 
         $formAction = !empty($service->id)
             ? route('admin.servis.update', $service->id)
@@ -305,7 +305,7 @@
 
                                 <div class="rounded-xl bg-[#FFF8EE] border border-[#EADBC8] p-5 min-h-[110px]">
                                     <p class="text-xs font-extrabold text-[#C84B11]">Catatan Mekanik</p>
-                                    <p id="preview-catatan" class="text-sm text-[#4B5563] mt-2 leading-relaxed">{{ $catatanMekanik }}</p>
+                                    <p id="preview-catatan" class="text-sm text-[#4B5563] mt-2 leading-relaxed">{{ $catatanMekanik ?: '-' }}</p>
                                 </div>
 
                                 <div class="pt-4 border-t border-[#F7EDE2] flex items-center justify-between text-sm">
