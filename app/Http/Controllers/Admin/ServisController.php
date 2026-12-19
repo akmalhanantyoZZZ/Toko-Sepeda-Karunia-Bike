@@ -28,7 +28,7 @@ class ServisController extends Controller
                 } elseif ($statusFilter === 'cek') {
                     $query->whereIn('status_servis', ['dikonfirmasi', 'cek_mekanik', 'dicek', '2']);
                 } elseif ($statusFilter === 'selesai') {
-                    $query->whereIn('status_servis', ['selesai', 'siap_diambil', '4']);
+                    $query->whereIn('status_servis', ['selesai_servis', 'sudah_diambil', 'selesai', 'siap_diambil', '4']);
                 } else {
                     $query->where('status_servis', $statusFilter);
                 }
@@ -36,7 +36,7 @@ class ServisController extends Controller
 
             if ($search !== '') {
                 $query->where(function ($q) use ($search) {
-                    $like = '%' . $search . '%';
+                    $like = '%'.$search.'%';
                     if (Schema::hasColumn('services', 'kode_servis')) {
                         $q->orWhere('kode_servis', 'like', $like);
                     }
@@ -52,7 +52,7 @@ class ServisController extends Controller
             $items = $query->orderBy('id')->get()->map(function ($row) {
                 $st = strtolower((string) ($row->status_servis ?? 'menunggu'));
                 $isDikerjakan = in_array($st, ['dikerjakan', 'diproses', '3'], true);
-                $isSelesai = in_array($st, ['selesai', 'siap_diambil', '4'], true);
+                $isSelesai = in_array($st, ['selesai_servis', 'sudah_diambil', 'selesai', 'siap_diambil', '4'], true);
 
                 $statusLabel = match (true) {
                     $isDikerjakan => 'Dikerjakan',
@@ -67,13 +67,13 @@ class ServisController extends Controller
 
                 $estimasi = isset($row->estimasi_selesai)
                     ? Carbon::parse($row->estimasi_selesai)->translatedFormat('j M Y')
-                    : '7 Des 2026';
+                    : '-';
 
                 $keluhan = $row->catatan_mekanik ?? $row->catatan ?? $row->keluhan ?? '-';
 
                 return (object) [
                     'id' => $row->id,
-                    'kode' => $row->kode_servis ?? ('SV-' . str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
+                    'kode' => $row->kode_servis ?? ('SV-'.str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
                     'pelanggan' => $row->nama_pelanggan ?? 'Pelanggan',
                     'sepeda' => $row->jenis_sepeda ?? 'Unit Sepeda',
                     'keluhan' => $keluhan,
@@ -168,6 +168,13 @@ class ServisController extends Controller
         return view('admin.servis.show', compact('service'));
     }
 
+    public function updateByKode(Request $request, string $kode)
+    {
+        $service = Service::where('kode_servis', strtoupper(trim($kode)))->firstOrFail();
+
+        return $this->update($request, $service);
+    }
+
     public function update(Request $request, Service $service)
     {
         $validated = $request->validate([
@@ -185,7 +192,7 @@ class ServisController extends Controller
             1 => 'menunggu',
             2 => 'dikonfirmasi',
             3 => 'dikerjakan',
-            4 => 'selesai',
+            4 => 'selesai_servis',
             default => 'menunggu',
         };
 
@@ -195,19 +202,19 @@ class ServisController extends Controller
         ];
 
         if (Schema::hasColumn('services', 'estimasi_selesai')) {
-            $dataUpdate['estimasi_selesai'] = $validated['estimasi_selesai'];
+            $dataUpdate['estimasi_selesai'] = $validated['estimasi_selesai'] ?? null;
         }
 
         if (Schema::hasColumn('services', 'catatan_mekanik')) {
-            $dataUpdate['catatan_mekanik'] = $validated['catatan_mekanik'];
+            $dataUpdate['catatan_mekanik'] = $validated['catatan_mekanik'] ?? null;
         } elseif (Schema::hasColumn('services', 'catatan')) {
-            $dataUpdate['catatan'] = $validated['catatan_mekanik'];
+            $dataUpdate['catatan'] = $validated['catatan_mekanik'] ?? null;
         }
 
         $service->update($dataUpdate);
 
         return redirect()
             ->route('admin.servis.show', $service->id)
-            ->with('success', 'Data servis ' . ($service->kode_servis ?? ('SV-' . $service->id)) . ' berhasil diperbarui.');
+            ->with('success', 'Data servis '.($service->kode_servis ?? ('SV-'.$service->id)).' berhasil diperbarui.');
     }
 }

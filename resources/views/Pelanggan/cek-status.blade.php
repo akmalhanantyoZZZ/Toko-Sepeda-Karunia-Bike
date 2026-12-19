@@ -97,6 +97,7 @@
             'siap_diambil' => 'Dikonfirmasi · Siap Diambil',
             'sedang_disewa' => 'Sedang Disewa',
             'diproses' => 'Sedang Diproses',
+            'dikonfirmasi' => 'Dicek Mekanik',
             'dikerjakan' => 'Sedang Dikerjakan',
             'dikirim' => 'Dalam Pengiriman',
             'selesai', 'selesai_servis' => 'Selesai',
