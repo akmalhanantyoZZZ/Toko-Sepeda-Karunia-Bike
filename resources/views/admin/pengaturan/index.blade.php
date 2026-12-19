@@ -68,7 +68,7 @@
                                 <span class="material-symbols-outlined text-[20px]">build</span>
                                 <span>Servis</span>
                             </a>
-                            <a href="{{ route('cek-status') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-medium text-[#334155] hover:bg-[#FFF4E6]">
+                            <a href="{{ route('admin.pembayaran.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-medium text-[#334155] hover:bg-[#FFF4E6]">
                                 <span class="material-symbols-outlined text-[20px]">payments</span>
                                 <span>Pembayaran</span>
                             </a>
