@@ -26,8 +26,8 @@ class PesananSewaController extends Controller
             'sepeda' => 'Polygon Xtrada 7',
             'jadwal_sewa' => '5 – 8 Des 2026 (3 hari)',
             'total' => 150000,
-            'status_sewa' => session('sewa_status_' . $cleanKode, 'Menunggu Konfirmasi'),
-            'catatan_admin' => session('sewa_catatan_' . $cleanKode, ''),
+            'status_sewa' => session('sewa_status_'.$cleanKode, 'Menunggu Konfirmasi'),
+            'catatan_admin' => session('sewa_catatan_'.$cleanKode, ''),
         ];
 
         if (Schema::hasTable('rentals')) {
@@ -41,26 +41,30 @@ class PesananSewaController extends Controller
 
                 if (Schema::hasTable('users') && isset($row->user_id)) {
                     $usr = DB::table('users')->where('id', $row->user_id)->first();
-                    if ($usr && !empty($usr->name)) {
+                    if ($usr && ! empty($usr->name)) {
                         $sewa['pelanggan'] = $usr->name;
                     }
-                    if ($usr && !empty($usr->no_wa ?? $usr->no_whatsapp ?? $usr->telepon ?? null)) {
+                    if ($usr && ! empty($usr->no_wa ?? $usr->no_whatsapp ?? $usr->telepon ?? null)) {
                         $sewa['no_whatsapp'] = $usr->no_wa ?? $usr->no_whatsapp ?? $usr->telepon;
                     }
                 }
 
                 if (Schema::hasTable('products') && isset($row->product_id)) {
                     $prod = DB::table('products')->where('id', $row->product_id)->first();
-                    if ($prod && !empty($prod->nama_produk)) {
+                    if ($prod && ! empty($prod->nama_produk)) {
                         $sewa['sepeda'] = $prod->nama_produk;
                     }
                 }
 
-                if (!empty($row->tanggal_mulai) && !empty($row->tanggal_selesai)) {
+                if (! empty($row->no_wa)) {
+                    $sewa['no_whatsapp'] = $row->no_wa;
+                }
+
+                if (! empty($row->tanggal_mulai)) {
+                    $days = max(1, (int) ($row->durasi_hari ?? 1));
                     $start = Carbon::parse($row->tanggal_mulai);
-                    $end = Carbon::parse($row->tanggal_selesai);
-                    $days = max(1, $start->diffInDays($end));
-                    $sewa['jadwal_sewa'] = $start->translatedFormat('j M') . ' – ' . $end->translatedFormat('j M Y') . " ({$days} hari)";
+                    $end = $start->copy()->addDays($days);
+                    $sewa['jadwal_sewa'] = $start->translatedFormat('j M').' – '.$end->translatedFormat('j M Y')." ({$days} hari)";
                 }
 
                 if (isset($row->total_harga) && (int) $row->total_harga > 0) {
@@ -79,13 +83,13 @@ class PesananSewaController extends Controller
                 };
 
                 $sewa['status_sewa'] = $mappedStatus;
-                $sewa['catatan_admin'] = session('sewa_catatan_' . $sewa['kode'], (string) ($row->catatan_admin ?? ''));
+                $sewa['catatan_admin'] = session('sewa_catatan_'.$sewa['kode'], (string) ($row->catatan_admin ?? ''));
             }
         }
 
         $waNumber = preg_replace('/\D+/', '', $sewa['no_whatsapp']);
         if (str_starts_with($waNumber, '0')) {
-            $waNumber = '62' . substr($waNumber, 1);
+            $waNumber = '62'.substr($waNumber, 1);
         }
         $waText = urlencode("Halo {$sewa['pelanggan']}, konfirmasi penyewaan unit {$sewa['sepeda']} ({$sewa['kode']}) jadwal {$sewa['jadwal_sewa']} di Karunia Bike Purwokerto.");
         $waUrl = "https://wa.me/{$waNumber}?text={$waText}";
@@ -122,8 +126,8 @@ class PesananSewaController extends Controller
         $catatan = trim((string) ($validated['catatan_admin'] ?? ''));
 
         session([
-            'sewa_status_' . $cleanKode => $validated['status_sewa'],
-            'sewa_catatan_' . $cleanKode => $catatan,
+            'sewa_status_'.$cleanKode => $validated['status_sewa'],
+            'sewa_catatan_'.$cleanKode => $catatan,
         ]);
 
         if (Schema::hasTable('rentals')) {
@@ -146,7 +150,7 @@ class PesananSewaController extends Controller
                 if (Schema::hasColumn('rentals', 'catatan_admin')) {
                     $updateData['catatan_admin'] = $catatan;
                 }
-                if (!empty($updateData)) {
+                if (! empty($updateData)) {
                     $query->update($updateData);
                 }
             }
