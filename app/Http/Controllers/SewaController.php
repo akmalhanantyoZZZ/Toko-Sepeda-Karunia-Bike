@@ -38,19 +38,14 @@ class SewaController extends Controller
             return redirect()->route('login')->with('error', 'Silakan masuk terlebih dahulu untuk mengajukan sewa sepeda.');
         }
 
-        $rules = [
+        $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
+            'nama_lengkap' => ['required', 'string', 'max:255', Rule::in([Auth::user()->name])],
             'no_wa' => ['required', 'string', 'max:20'],
             'tanggal_mulai' => ['required', 'date', 'after_or_equal:today'],
             'durasi_hari' => ['required', 'integer', 'min:1', 'max:30'],
             'metode_pembayaran' => ['required', 'in:QRIS,Transfer Bank BCA,Bayar di Toko'],
-        ];
-
-        if ($request->filled('nama_lengkap')) {
-            $rules['nama_lengkap'] = ['required', 'string', 'max:255', Rule::in([Auth::user()->name])];
-        }
-
-        $validated = $request->validate($rules, [
+        ], [
             'product_id.required' => 'Silakan pilih unit sepeda yang tersedia.',
             'nama_lengkap.in' => 'Nama pemesan harus sesuai dengan nama akun Anda.',
             'no_wa.required' => 'Nomor WhatsApp wajib diisi untuk konfirmasi sewa.',
@@ -71,7 +66,7 @@ class SewaController extends Controller
                 }
 
                 do {
-                    $kodeSewa = 'SW-' . strtoupper(Str::random(5));
+                    $kodeSewa = 'SW-'.strtoupper(Str::random(5));
                 } while (Rental::where('kode_sewa', $kodeSewa)->exists());
 
                 $durasi = (int) $validated['durasi_hari'];
@@ -142,7 +137,7 @@ class SewaController extends Controller
         ]);
 
         do {
-            $kodeServis = 'SV-' . str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
+            $kodeServis = 'SV-'.str_pad((string) random_int(1, 9999), 4, '0', STR_PAD_LEFT);
         } while (Service::where('kode_servis', $kodeServis)->exists());
 
         $service = Service::create([
@@ -159,7 +154,7 @@ class SewaController extends Controller
         ]);
 
         return back()
-            ->with('success', 'Permintaan servis berhasil dikirim dengan kode ' . $service->kode_servis . '.')
+            ->with('success', 'Permintaan servis berhasil dikirim dengan kode '.$service->kode_servis.'.')
             ->with('service_booking', $service);
     }
 
