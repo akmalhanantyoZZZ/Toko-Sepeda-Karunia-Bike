@@ -41,7 +41,7 @@ class KeranjangController extends Controller
             $totalBeratGram += ($berat * $qty);
         }
 
-        return view('keranjang', compact('cart', 'products', 'subtotal', 'totalBeratGram'));
+        return view('Pelanggan.keranjang', compact('cart', 'products', 'subtotal', 'totalBeratGram'));
     }
 
     public function tambah(Request $request, Product $product)
@@ -137,7 +137,7 @@ class KeranjangController extends Controller
             $subtotal += ($harga * $qty);
         }
 
-        return view('checkout', compact('cart', 'products', 'subtotal'));
+        return view('Pelanggan.checkout', compact('cart', 'products', 'subtotal'));
     }
 
     public function checkout(Request $request)
@@ -292,6 +292,6 @@ class KeranjangController extends Controller
             abort(403);
         }
 
-        return view('pembayaran-berhasil', compact('order'));
+        return view('Pelanggan.pembayaran-berhasil', compact('order'));
     }
 }

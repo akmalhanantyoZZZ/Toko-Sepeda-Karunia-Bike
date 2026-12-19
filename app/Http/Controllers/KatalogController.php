@@ -32,7 +32,7 @@ class KatalogController extends Controller
 
         $brands = $bikes->pluck('merek')->filter()->unique()->values();
 
-        return view('beli-sepeda', compact('bikes', 'brands'));
+        return view('Pelanggan.beli-sepeda', compact('bikes', 'brands'));
     }
 
     public function beliAksesori()
@@ -45,7 +45,7 @@ class KatalogController extends Controller
 
         $brands = $accessories->pluck('merek')->filter()->unique()->values();
 
-        return view('beli-aksesori', compact('accessories', 'brands'));
+        return view('Pelanggan.beli-aksesori', compact('accessories', 'brands'));
     }
 
     public function detailProduk(Product $product)
@@ -64,6 +64,6 @@ class KatalogController extends Controller
             ->take(3)
             ->get();
 
-        return view('detail-produk', compact('product', 'relatedProducts', 'isAksesori'));
+        return view('Pelanggan.detail-produk', compact('product', 'relatedProducts', 'isAksesori'));
     }
 }

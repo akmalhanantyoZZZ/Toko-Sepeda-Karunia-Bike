@@ -79,7 +79,7 @@ class CekStatusController extends Controller
             $myServices = collect();
         }
 
-        return view('cek-status', compact(
+        return view('Pelanggan.cek-status', compact(
             'kode',
             'noWa',
             'tipe',

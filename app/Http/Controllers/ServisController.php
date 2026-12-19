@@ -18,7 +18,7 @@ class ServisController extends Controller
             $bookedService = Service::where('kode_servis', $kode)->first();
         }
 
-        return view('servis-sepeda', compact('bookedService'));
+        return view('Pelanggan.servis-sepeda', compact('bookedService'));
     }
 
     public function store(Request $request)

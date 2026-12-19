@@ -29,7 +29,7 @@ class SewaController extends Controller
             return $bike->id === $requestedId && $bike->stok_sewa > 0;
         }) ?? $rentalBikes->firstWhere('stok_sewa', '>', 0) ?? $rentalBikes->first();
 
-        return view('sewa-sepeda', compact('rentalBikes', 'selectedBike'));
+        return view('Pelanggan.sewa-sepeda', compact('rentalBikes', 'selectedBike'));
     }
 
     public function store(Request $request)
@@ -117,12 +117,12 @@ class SewaController extends Controller
             abort(403);
         }
 
-        return view('sewa-berhasil', compact('rental'));
+        return view('Pelanggan.sewa-berhasil', compact('rental'));
     }
 
     public function formServis()
     {
-        return view('servis-sepeda');
+        return view('Pelanggan.servis-sepeda');
     }
 
     public function storeServis(Request $request)
@@ -176,6 +176,6 @@ class SewaController extends Controller
             $service = Service::where('kode_servis', $kode)->first();
         }
 
-        return view('cek-status', compact('kode', 'order', 'rental', 'service'));
+        return view('Pelanggan.cek-status', compact('kode', 'order', 'rental', 'service'));
     }
 }
