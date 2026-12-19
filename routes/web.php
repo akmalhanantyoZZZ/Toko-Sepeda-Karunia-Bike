@@ -92,6 +92,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::prefix('pembayaran')->name('pembayaran.')->group(function () {
         Route::get('/', [PembayaranController::class, 'index'])->name('index');
         Route::get('/export-csv', [PembayaranController::class, 'exportCsv'])->name('export-csv');
+        Route::put('/{kode}/status', [PembayaranController::class, 'updateStatus'])->name('update-status');
     });
 
     Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan.index');
