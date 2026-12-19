@@ -71,13 +71,14 @@ class PesananSewaController extends Controller
 
                 $rawStatus = strtolower((string) ($row->status_sewa ?? $row->status ?? 'menunggu_konfirmasi'));
                 $mappedStatus = match ($rawStatus) {
-                    'dikonfirmasi', 'konfirmasi' => 'Dikonfirmasi',
+                    'siap_diambil', 'dikonfirmasi', 'konfirmasi' => 'Dikonfirmasi',
                     'sedang_disewa', 'disewa', 'berjalan' => 'Sedang Disewa',
                     'selesai', 'kembali' => 'Selesai',
+                    'dibatalkan' => 'Dibatalkan',
                     default => 'Menunggu Konfirmasi',
                 };
 
-                $sewa['status_sewa'] = session('sewa_status_' . $sewa['kode'], $mappedStatus);
+                $sewa['status_sewa'] = $mappedStatus;
                 $sewa['catatan_admin'] = session('sewa_catatan_' . $sewa['kode'], (string) ($row->catatan_admin ?? ''));
             }
         }
@@ -129,10 +130,11 @@ class PesananSewaController extends Controller
             $query = DB::table('rentals')->where('kode_sewa', $cleanKode);
             if ($query->exists()) {
                 $dbStatus = match ($validated['status_sewa']) {
-                    'Dikonfirmasi' => 'dikonfirmasi',
+                    'Dikonfirmasi' => 'siap_diambil',
                     'Sedang Disewa' => 'sedang_disewa',
                     'Selesai' => 'selesai',
-                    default => 'menunggu_konfirmasi',
+                    'Dibatalkan' => 'dibatalkan',
+                    default => 'menunggu_bayar',
                 };
 
                 $updateData = [];
