@@ -106,7 +106,7 @@
       <!-- Featured Workshop Showcase Card -->
       <div class="my-8 relative z-10">
         <div class="rounded-xl overflow-hidden shadow-2xl border border-surface-card/25 bg-dark-orange/30 relative">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCqoll3eXAVOY9gkKow5MxFE4IiM2agjl85xcUE5nB8Kw0abdEECZIYzDFsfxLJYQgAWblMUWfuHR9rR6CrG9OdzAVPX461o-PVfKUKXI3FgPj-JILhLkMm1S380sSzVldugxxJEMnQ_fsKhvWPlKhdhDTHXD55GfEx8mE7SK7XEMsq05_ApZHdzZ9kMpzs-_YyENRjOr01hf8iD3drSPsXvdQvU592OhkzBsK6UUEdVIh5PN2wQDEZ" alt="Toko & Bengkel Karunia Bike Purwokerto" class="w-full h-72 xl:h-80 object-cover">
+          <img src="{{ asset('images/toko-karunia-bike.jpg') }}" alt="Toko & Bengkel Karunia Bike Purwokerto" class="w-full h-72 xl:h-80 object-cover">
           <div class="p-5 bg-dark-orange/90 border-t border-surface-card/15 flex items-center justify-between gap-4">
             <div>
               <p class="font-title text-title-md text-surface-card">Pusat Kendali Operasional</p>

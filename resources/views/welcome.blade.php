@@ -32,7 +32,7 @@
 
       <div class="col-span-6">
         <div class="rounded-lg overflow-hidden shadow-md border border-border-orange-subtle bg-surface-card">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHCyKHnpgUJMQB8yrcIa8T9Yu3eEWmYqtVNdRbELCYILRGcy7oBXKvmfizP2g0Qyc4U2tBHFFoR6KO_LJ4YSnhOpevMns0p0yIObJ3n8dBgAUX-uh5H4KXrJDA6wba4U4sQKjUWXnF3Iyzkx_OR04urQZG96khh-BTAgk1kurxKTFlUfaDyFalyuXqq6h-hhNVR6GRF4QeIBR8nC_Nf_jtOALfcELxy1DGDIMnF1-Nhf5aup4k" alt="Interior toko sepeda Karunia Bike Purwokerto" class="w-full h-[360px] object-cover">
+          <img src="{{ asset('images/beranda-hero.jpg') }}" alt="Interior toko sepeda Karunia Bike Purwokerto" class="w-full h-[360px] object-cover">
         </div>
       </div>
     </section>
