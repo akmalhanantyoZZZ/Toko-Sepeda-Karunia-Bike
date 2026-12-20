@@ -63,7 +63,7 @@
 
       @if ($riwayat->isEmpty())
         <div class="rounded-lg border border-outline-subtle bg-surface-card p-10 text-center">
-          <span class="material-symbols-outlined mb-2 block text-4xl text-primary-orange" aria-hidden="true">receipt_long</span>
+          <span class="material-symbols-outlined mx-auto mb-2 !block text-4xl text-primary-orange" aria-hidden="true">receipt_long</span>
           <h3 class="font-title text-title-lg text-charcoal">Belum ada riwayat</h3>
           <p class="mb-5 mt-1 font-body text-body-md text-text-secondary">Pesanan, sewa, dan servis Anda akan muncul di sini.</p>
           <a href="{{ route('katalog.sepeda') }}" class="inline-block rounded-full bg-primary-orange px-6 py-2.5 font-label text-label-md text-surface-card transition-colors hover:bg-dark-orange">Lihat Sepeda</a>

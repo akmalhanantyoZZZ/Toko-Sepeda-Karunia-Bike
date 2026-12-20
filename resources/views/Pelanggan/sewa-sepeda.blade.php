@@ -146,38 +146,39 @@
           @enderror
         </label>
 
-        <label class="flex flex-col gap-1.5">
-          <span class="font-label text-label-md text-charcoal">Nomor WhatsApp</span>
-          <input
-            type="tel"
-            name="no_wa"
-            value="{{ old('no_wa', auth()->user()?->no_wa ?? '') }}"
-            autocomplete="tel"
-            maxlength="20"
-            required
-            class="rounded-md border border-outline-subtle px-4 py-2.5 text-body-md focus:border-primary-orange focus:ring-primary-orange"
-          >
-          @error('no_wa')
-            <span class="font-body text-label-sm text-status-dibatalkan">{{ $message }}</span>
-          @enderror
-        </label>
-
-        <label class="flex flex-col gap-1.5">
-          <span class="font-label text-label-md text-charcoal">Tanggal Mulai Sewa</span>
-          <input
-            id="rental-start-date"
-            type="date"
-            name="tanggal_mulai"
-            value="{{ old('tanggal_mulai', now()->toDateString()) }}"
-            min="{{ now()->toDateString() }}"
-            required
-            onchange="updateRentalSummary()"
-            class="rounded-md border border-outline-subtle px-3 py-2.5 text-body-md focus:border-primary-orange focus:ring-primary-orange"
-          >
-          @error('tanggal_mulai')
-            <span class="font-body text-label-sm text-status-dibatalkan">{{ $message }}</span>
-          @enderror
-        </label>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-charcoal">Nomor WhatsApp</span>
+            <input
+              type="tel"
+              name="no_wa"
+              value="{{ old('no_wa', auth()->user()?->no_wa ?? '') }}"
+              autocomplete="tel"
+              maxlength="20"
+              required
+              class="rounded-md border border-outline-subtle px-4 py-2.5 text-body-md focus:border-primary-orange focus:ring-primary-orange"
+            >
+            @error('no_wa')
+              <span class="font-body text-label-sm text-status-dibatalkan">{{ $message }}</span>
+            @enderror
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-charcoal">Tanggal Mulai Sewa</span>
+            <input
+              id="rental-start-date"
+              type="date"
+              name="tanggal_mulai"
+              value="{{ old('tanggal_mulai', now()->toDateString()) }}"
+              min="{{ now()->toDateString() }}"
+              required
+              onchange="updateRentalSummary()"
+              class="rounded-md border border-outline-subtle px-3 py-2.5 text-body-md focus:border-primary-orange focus:ring-primary-orange"
+            >
+            @error('tanggal_mulai')
+              <span class="font-body text-label-sm text-status-dibatalkan">{{ $message }}</span>
+            @enderror
+          </label>
+        </div>
 
         <div>
           <span class="mb-2 block font-label text-label-md text-charcoal">Durasi Sewa</span>
