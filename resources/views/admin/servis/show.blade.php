@@ -152,7 +152,7 @@
         <div class="flex-1 flex flex-col min-w-0">
             <header class="bg-white border-b border-[#EADBC8] px-8 py-5 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
-                    <a href="{{ route('admin.dashboard') }}" class="w-10 h-10 rounded-full bg-[#FFF4E6] border border-[#EADBC8] text-[#C84B11] flex items-center justify-center hover:bg-[#FFEDD5]" aria-label="Kembali">
+                    <a href="{{ route('admin.servis.index') }}" class="w-10 h-10 rounded-full bg-[#FFF4E6] border border-[#EADBC8] text-[#C84B11] flex items-center justify-center hover:bg-[#FFEDD5]" aria-label="Kembali">
                         <span class="material-symbols-outlined text-[20px]">arrow_back</span>
                     </a>
                     <div>

@@ -55,6 +55,14 @@ class AdminServiceStatusTest extends TestCase
             ->assertSee('Kampas rem diganti');
     }
 
+    public function test_back_button_returns_to_the_service_list(): void
+    {
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.servis.show', $this->createService()))
+            ->assertOk()
+            ->assertSeeInOrder(['<header', 'href="'.route('admin.servis.index').'"', 'aria-label="Kembali"'], false);
+    }
+
     public function test_new_service_is_not_prefilled_with_sample_progress(): void
     {
         $service = $this->createService();
