@@ -22,6 +22,26 @@ class AdminPaymentMenuTest extends TestCase
             ->assertDontSee('href="'.route('cek-status').'"', false);
     }
 
+    public function test_service_menu_on_the_product_form_stays_in_the_admin_panel(): void
+    {
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.produk.create'))
+            ->assertOk()
+            ->assertSee('href="'.route('admin.servis.index').'"', false)
+            ->assertDontSee('href="'.route('servis.index').'"', false);
+    }
+
+    public function test_dashboard_menu_is_highlighted_on_both_dashboard_addresses(): void
+    {
+        $this->actingAs($this->createUser('admin'));
+
+        foreach (['/admin', '/admin/dashboard'] as $alamat) {
+            $this->get($alamat)
+                ->assertOk()
+                ->assertSeeInOrder(['href="'.route('admin.dashboard').'"', 'nav-item-active', 'Produk'], false);
+        }
+    }
+
     /**
      * @return array<string, array{string}>
      */

@@ -58,7 +58,7 @@
 </head>
 <body class="antialiased">
     @php
-        $isDashboardActive = request()->routeIs('admin.dashboard');
+        $isDashboardActive = request()->is('admin', 'admin/dashboard');
         $isProdukActive = request()->routeIs('admin.produk.*');
         $isPesananBeliActive = request()->routeIs('admin.pesanan-beli.*');
         $isPesananSewaActive = request()->routeIs('admin.pesanan-sewa.*');
