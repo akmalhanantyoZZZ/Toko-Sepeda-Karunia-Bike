@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
@@ -25,11 +26,11 @@ class AuthController extends Controller
         $portal = $request->query('portal', 'customer');
         session(['login_portal' => $portal]);
 
-        if (!class_exists(\Laravel\Socialite\Facades\Socialite::class) || empty(config('services.google.client_id'))) {
+        if (! class_exists(Socialite::class) || empty(config('services.google.client_id'))) {
             return back()->with('info', 'Login Google asli belum diatur. Gunakan tombol Simulasi Login Cepat di bawah.');
         }
 
-        return \Laravel\Socialite\Facades\Socialite::driver('google')->redirect();
+        return Socialite::driver('google')->redirect();
     }
 
     public function handleGoogleCallback(Request $request)
@@ -37,9 +38,10 @@ class AuthController extends Controller
         $portal = session('login_portal', 'customer');
 
         try {
-            $googleUser = \Laravel\Socialite\Facades\Socialite::driver('google')->user();
+            $googleUser = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
             $route = $portal === 'admin' ? 'admin.login' : 'login';
+
             return redirect()->route($route)->with('error', 'Autentikasi Google gagal atau dibatalkan.');
         }
 
@@ -62,7 +64,7 @@ class AuthController extends Controller
         $user = User::where('email', $email)->first();
 
         if ($portal === 'admin') {
-            if (!$user || $user->role !== 'admin') {
+            if (! $user || $user->role !== 'admin') {
                 return redirect()->route('admin.login')->with('access_denied', $email);
             }
 
@@ -72,7 +74,7 @@ class AuthController extends Controller
             return redirect()->intended(route('admin.produk.index'));
         }
 
-        if (!$user) {
+        if (! $user) {
             $user = User::create([
                 'name' => $name,
                 'email' => $email,
@@ -84,7 +86,13 @@ class AuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        return redirect()->intended('/');
+        // Halaman admin yang sempat dibuka sebelum login jangan jadi tujuan pelanggan, karena pasti ditolak.
+        $tujuan = (string) $request->session()->pull('url.intended', '/');
+        if ($user->role !== 'admin' && Str::is(['/admin', '/admin/*'], (string) parse_url($tujuan, PHP_URL_PATH))) {
+            $tujuan = '/';
+        }
+
+        return redirect()->to($tujuan);
     }
 
     public function logout(Request $request)
