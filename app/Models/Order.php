@@ -28,4 +28,14 @@ class Order extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /**
+     * Pembayaran di website hanya untuk transaksi berjalan yang belum dibayar dan tidak memilih bayar di toko.
+     */
+    public function bisaDibayarOnline(): bool
+    {
+        return $this->status_pembayaran === 'menunggu'
+            && $this->status_pesanan !== 'dibatalkan'
+            && $this->metode_pembayaran !== 'Bayar di Toko';
+    }
 }

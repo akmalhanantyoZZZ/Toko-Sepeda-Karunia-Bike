@@ -12,6 +12,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\PembayaranController as PelangganPembayaranController;
 use App\Http\Controllers\ServisController;
 use App\Http\Controllers\SewaController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,10 @@ Route::post('/cek-status', [CekStatusController::class, 'index'])->name('cek-sta
 Route::middleware('auth')->group(function () {
     Route::get('/akun-saya', [AkunController::class, 'index'])->name('akun.index');
     Route::put('/akun-saya/no-wa', [AkunController::class, 'updateNoWa'])->name('akun.update-no-wa');
+
+    // Simulasi pembayaran QRIS, virtual account, dan e-wallet
+    Route::get('/pembayaran/{kode}', [PelangganPembayaranController::class, 'show'])->name('pembayaran.show');
+    Route::post('/pembayaran/{kode}', [PelangganPembayaranController::class, 'bayar'])->name('pembayaran.bayar');
 });
 
 // Keranjang Belanja & Checkout

@@ -58,7 +58,7 @@
           {{ $isCancelled ? 'Status Sewa Dibatalkan' : 'Pesanan Sewa Tersimpan' }}
         </h1>
         <p class="mx-auto mt-2 max-w-2xl font-body text-body-md text-text-secondary">
-          {{ $isCancelled ? 'Sewa ini telah dibatalkan. Hubungi Karunia Bike jika Anda memerlukan bantuan.' : 'Booking sewa sepeda Anda berhasil dicatat. Simpan kode booking dan hubungi kami untuk konfirmasi pembayaran.' }}
+          {{ $isCancelled ? 'Sewa ini telah dibatalkan. Hubungi Karunia Bike jika Anda memerlukan bantuan.' : 'Booking sewa sepeda Anda berhasil dicatat. '.($statusPembayaran === 'lunas' ? 'Pembayaran sudah kami terima, simpan kode booking ini.' : 'Simpan kode booking ini dan selesaikan pembayarannya.') }}
         </p>
 
         <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -137,9 +137,10 @@
         @endif
 
         <p class="mt-5 font-body text-body-md text-text-secondary">
-          Hubungi kami melalui WhatsApp untuk konfirmasi pembayaran dan persiapan pengambilan sepeda.
+          Hubungi kami melalui WhatsApp untuk persiapan pengambilan sepeda.
         </p>
         <div class="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+          @include('partials.tombol-bayar', ['transaksi' => $rental])
           <a href="{{ route('cek-status', ['kode' => $kodeSewa]) }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-orange px-6 py-3 font-label text-label-md text-white transition-colors hover:bg-dark-orange">
             Cek Status Sewa
           </a>

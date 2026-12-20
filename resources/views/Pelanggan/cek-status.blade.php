@@ -286,6 +286,10 @@
             </a>
           </div>
         @endif
+
+        @if (in_array($tipe, ['order', 'rental'], true))
+          @include('partials.tombol-bayar', ['transaksi' => $hasil, 'kelas' => 'mt-5 w-full sm:w-auto'])
+        @endif
       </section>
     @endif
 

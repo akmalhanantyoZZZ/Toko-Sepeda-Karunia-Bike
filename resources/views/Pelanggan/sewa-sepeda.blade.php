@@ -236,7 +236,7 @@
           </p>
         @endguest
         <p class="text-center font-body text-label-sm text-text-secondary">
-          Setelah memesan, simpan kode sewa dan konfirmasi pembayaran melalui WhatsApp.
+          Setelah memesan, simpan kode sewa dan selesaikan pembayarannya.
         </p>
       </form>
     </div>

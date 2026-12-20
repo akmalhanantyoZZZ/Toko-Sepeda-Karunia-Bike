@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pesanan Berhasil — Karunia Bike Purwokerto</title>
+  <title>{{ $order->status_pembayaran === 'lunas' ? 'Pembayaran' : 'Pesanan' }} Berhasil — Karunia Bike Purwokerto</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
 globalThis.tailwind = globalThis.tailwind || {};
@@ -72,6 +72,7 @@ globalThis.tailwind.config = {
 <body class="bg-surface-warm text-charcoal font-body min-h-screen flex flex-col">
   @php
     $cartCount = collect(session('cart', []))->sum('qty');
+    $sudahDibayar = $order->status_pembayaran === 'lunas';
 
     $daftarProduk = $order->items->map(function ($item) {
         $nama = $item->product?->nama_produk ?? 'Produk';
@@ -126,8 +127,8 @@ globalThis.tailwind.config = {
       <div class="w-20 h-20 rounded-full bg-status-selesai/15 text-status-selesai flex items-center justify-center mx-auto mb-5">
         <span class="material-symbols-outlined" style="font-size: 44px;">check_circle</span>
       </div>
-      <h1 class="font-headline text-headline-lg text-charcoal mb-2">Pesanan Berhasil Dibuat</h1>
-      <p class="font-body text-body-lg text-text-secondary mb-8">Terima kasih, pesanan kamu telah dicatat dan sedang diproses oleh tim Karunia Bike Purwokerto.</p>
+      <h1 class="font-headline text-headline-lg text-charcoal mb-2">{{ $sudahDibayar ? 'Pembayaran Berhasil' : 'Pesanan Berhasil Dibuat' }}</h1>
+      <p class="font-body text-body-lg text-text-secondary mb-8">{{ $sudahDibayar ? 'Terima kasih, pesanan kamu sedang diproses oleh tim Karunia Bike Purwokerto.' : 'Terima kasih, pesanan kamu telah dicatat oleh tim Karunia Bike Purwokerto.' }}</p>
 
       <div class="bg-surface-warm rounded-xl border border-border-orange-subtle p-4 sm:p-7 text-left space-y-3.5 mb-8">
         <div class="flex justify-between items-center border-b border-border-orange-subtle pb-3.5">
@@ -151,14 +152,16 @@ globalThis.tailwind.config = {
           <span class="font-semibold text-charcoal text-right">{{ $labelKurir }}</span>
         </div>
         <div class="flex justify-between items-center pt-3 border-t border-border-orange-subtle">
-          <span class="font-title text-title-lg text-charcoal">{{ $order->status_pembayaran === 'lunas' ? 'Total Dibayar' : 'Total yang Harus Dibayar' }}</span>
+          <span class="font-title text-title-lg text-charcoal">{{ $sudahDibayar ? 'Total Dibayar' : 'Total yang Harus Dibayar' }}</span>
           <span class="font-headline text-headline-md sm:text-headline-lg text-primary-orange tabular-nums whitespace-nowrap">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</span>
         </div>
       </div>
 
+      @include('partials.tombol-bayar', ['transaksi' => $order, 'kelas' => 'mb-4'])
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <a href="{{ url('/cek-status') }}" class="py-4 px-6 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-lg transition-colors">
-          Lihat Status Pesanan
+        <a href="{{ route('cek-status', ['kode' => $order->kode_order]) }}" class="py-4 px-6 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-lg transition-colors">
+          Lihat Pesanan Saya
         </a>
         <a href="{{ url('/') }}" class="py-4 px-6 rounded-full border border-primary-orange text-primary-orange hover:bg-light-orange-tint font-label text-label-lg transition-colors">
           Kembali ke Beranda

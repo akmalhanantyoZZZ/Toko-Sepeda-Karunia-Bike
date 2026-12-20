@@ -292,7 +292,7 @@ class KeranjangController extends Controller
 
         session()->forget('cart');
 
-        return redirect()->route('checkout.berhasil', $order->kode_order);
+        return redirect()->route($order->bisaDibayarOnline() ? 'pembayaran.show' : 'checkout.berhasil', $order->kode_order);
     }
 
     public function berhasil(string $kodeOrder)

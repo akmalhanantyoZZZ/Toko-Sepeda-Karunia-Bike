@@ -64,7 +64,7 @@ class RentalBookingTest extends TestCase
 
         $rental = Rental::query()->sole();
 
-        $response->assertRedirectToRoute('sewa.berhasil', $rental->kode_sewa);
+        $response->assertRedirectToRoute('pembayaran.show', $rental->kode_sewa);
         $this->assertModelExists($rental);
         $this->assertSame(1, $product->fresh()->stok_sewa);
 

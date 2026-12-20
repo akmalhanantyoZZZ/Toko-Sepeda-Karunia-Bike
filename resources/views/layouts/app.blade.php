@@ -104,7 +104,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-surface-warm text-charcoal font-body min-h-screen flex flex-col">
   <!-- Global Navbar -->
   <header class="bg-surface-card border-b border-border-orange-subtle sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-10 lg:px-6 xl:px-10 lg:h-20 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pt-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-10 lg:px-6 xl:px-10 lg:h-20 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pt-0 @hasSection('kembali-url') pb-3 lg:pb-0 @endif">
+      @hasSection('kembali-url')
+      <a href="@yield('kembali-url')" class="inline-flex items-center gap-2 font-label text-label-md text-charcoal hover:text-primary-orange transition-colors">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>@yield('kembali-teks', 'Kembali')</span>
+      </a>
+      <a href="{{ url('/') }}" class="hidden md:flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full bg-light-orange-tint flex items-center justify-center">
+          <span class="material-symbols-outlined text-primary-orange text-xl" aria-hidden="true">pedal_bike</span>
+        </span>
+        <span class="font-title text-title-md text-charcoal">Karunia Bike Purwokerto</span>
+      </a>
+      @else
       <a href="{{ url('/') }}" class="flex items-center gap-3 shrink-0">
         <div class="w-10 h-10 rounded-full bg-light-orange-tint flex items-center justify-center">
           <span class="material-symbols-outlined text-primary-orange text-2xl">pedal_bike</span>
@@ -128,6 +140,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <a href="{{ url('/sewa-sepeda') }}" class="font-label text-label-md {{ request()->is('sewa-sepeda*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Sewa Sepeda</a>
         <a href="{{ url('/cek-status') }}" class="font-label text-label-md {{ request()->is('cek-status*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Cek Status</a>
       </nav>
+      @endif
 
       <!-- BAGIAN YANG DIUBAH: Keranjang & Status Login Dinamis -->
       <div class="flex items-center gap-3 shrink-0">

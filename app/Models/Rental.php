@@ -37,4 +37,14 @@ class Rental extends Model
 
         return $mulai->translatedFormat('j M').' – '.$selesai->translatedFormat('j M Y')." ({$this->durasi_hari} hari)";
     }
+
+    /**
+     * Pembayaran di website hanya untuk transaksi berjalan yang belum dibayar dan tidak memilih bayar di toko.
+     */
+    public function bisaDibayarOnline(): bool
+    {
+        return $this->status_pembayaran === 'menunggu'
+            && $this->status_sewa !== 'dibatalkan'
+            && $this->metode_pembayaran !== 'Bayar di Toko';
+    }
 }

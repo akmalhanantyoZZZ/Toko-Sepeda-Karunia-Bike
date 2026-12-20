@@ -99,7 +99,7 @@ class SewaController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('sewa.berhasil', $rental->kode_sewa);
+        return redirect()->route($rental->bisaDibayarOnline() ? 'pembayaran.show' : 'sewa.berhasil', $rental->kode_sewa);
     }
 
     public function berhasil(string $kodeSewa)
