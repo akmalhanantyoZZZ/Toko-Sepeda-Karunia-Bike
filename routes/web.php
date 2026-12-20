@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\PesananBeliController;
 use App\Http\Controllers\Admin\PesananSewaController;
 use App\Http\Controllers\Admin\ProdukController;
 use App\Http\Controllers\Admin\ServisController as AdminServisController;
+use App\Http\Controllers\AkunController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CekStatusController;
 use App\Http\Controllers\KatalogController;
@@ -34,6 +35,12 @@ Route::post('/servis', [ServisController::class, 'store'])->name('servis.store')
 // Halaman Cek Status & Riwayat Transaksi
 Route::get('/cek-status', [CekStatusController::class, 'index'])->name('cek-status');
 Route::post('/cek-status', [CekStatusController::class, 'index'])->name('cek-status.search');
+
+// Akun pelanggan
+Route::middleware('auth')->group(function () {
+    Route::get('/akun-saya', [AkunController::class, 'index'])->name('akun.index');
+    Route::put('/akun-saya/no-wa', [AkunController::class, 'updateNoWa'])->name('akun.update-no-wa');
+});
 
 // Keranjang Belanja & Checkout
 Route::get('/keranjang', [KeranjangController::class, 'index'])->name('keranjang.index');
