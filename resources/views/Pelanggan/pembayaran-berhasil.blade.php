@@ -165,7 +165,7 @@ globalThis.tailwind.config = {
         </a>
       </div>
 
-      <a href="https://wa.me/6281227004455?text={{ $waPesan }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-label text-label-md text-charcoal hover:text-primary-orange transition-colors">
+      <a href="https://wa.me/{{ $toko->nomorWaLink() }}?text={{ $waPesan }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-label text-label-md text-charcoal hover:text-primary-orange transition-colors">
         <span class="material-symbols-outlined text-primary-orange">chat</span>
         <span>Konfirmasi &amp; Tanya via WhatsApp</span>
       </a>
@@ -174,8 +174,8 @@ globalThis.tailwind.config = {
 
   <footer class="bg-surface-card border-t border-border-orange-subtle py-6 mt-12">
     <div class="max-w-7xl mx-auto px-10 flex items-center justify-between text-body-md">
-      <p class="text-text-secondary">Jl. Jenderal Sudirman No. 412, Purwokerto Timur, Jawa Tengah</p>
-      <p class="font-label text-label-md text-primary-orange">WA Owner: +62 812-2700-4455</p>
+      <p class="text-text-secondary">{{ $toko->alamat_lengkap }}<br>{{ $toko->jam_buka }}</p>
+      <p class="font-label text-label-md text-primary-orange">WA Owner: {{ $toko->no_wa_admin }}</p>
     </div>
   </footer>
 </body>

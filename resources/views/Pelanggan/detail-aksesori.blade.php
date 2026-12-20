@@ -55,7 +55,7 @@
                 <button type="button" onclick="addToCart()" class="py-3.5 px-6 rounded-md border border-primary-orange text-light-primary hover:bg-light-orange-tint font-label text-label-lg text-center transition-colors">Tambah ke Keranjang</button>
             </div>
 
-            <a href="https://wa.me/6281227004455" class="inline-flex items-center gap-2 text-charcoal hover:text-primary-orange font-label text-label-md mb-8">
+            <a href="https://wa.me/{{ $toko->nomorWaLink() }}" class="inline-flex items-center gap-2 text-charcoal hover:text-primary-orange font-label text-label-md mb-8">
                 <span class="material-symbols-outlined text-primary-orange">chat</span>
                 <span>Tanya via WhatsApp mengenai ukuran &amp; warna</span>
             </a>

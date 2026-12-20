@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
+use App\Models\Product;
 use App\Models\StoreSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -49,6 +51,34 @@ class StoreSettingTest extends TestCase
             ->assertSessionHasErrors('no_wa_admin');
 
         $this->assertDatabaseCount('store_settings', 0);
+    }
+
+    public function test_customer_pages_use_the_saved_contact(): void
+    {
+        StoreSetting::query()->create($this->profile());
+        $product = Product::query()->create(['nama_produk' => 'Polygon Xtrada 7', 'kategori' => 'mtb', 'harga' => 5000000, 'stok' => 2]);
+
+        $this->get(route('produk.detail', $product))
+            ->assertOk()
+            ->assertSee('https://wa.me/6285700001111', false)
+            ->assertSee(['Jl. Kenanga No. 5', 'Senin–Sabtu 09.00–17.00', 'WA Owner: 0857-0000-1111'])
+            ->assertDontSee('6281227004455');
+    }
+
+    public function test_pickup_order_stores_the_saved_address(): void
+    {
+        StoreSetting::query()->create($this->profile());
+        $product = Product::query()->create(['nama_produk' => 'Helm Pacific', 'kategori' => 'helm', 'harga' => 385000, 'stok' => 2]);
+
+        $this->actingAs($this->createUser('customer'))->post(route('keranjang.tambah', $product));
+        $this->get(route('checkout.index'))->assertOk()->assertSee('Jl. Kenanga No. 5');
+        $this->followingRedirects()->post(route('keranjang.checkout'), [
+            'no_wa' => '081234567890',
+            'delivery' => 'pickup',
+            'metode_pembayaran' => 'QRIS',
+        ])->assertOk()->assertSee('https://wa.me/6285700001111', false);
+
+        $this->assertSame('Ambil di Toko (Jl. Kenanga No. 5)', Order::query()->sole()->alamat_pengiriman);
     }
 
     public function test_customer_cannot_change_settings(): void

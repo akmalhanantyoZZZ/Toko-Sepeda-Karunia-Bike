@@ -30,6 +30,16 @@ class StoreSetting extends Model
     }
 
     /**
+     * Nomor WhatsApp dalam format wa.me, misalnya 6281234567890.
+     */
+    public function nomorWaLink(): string
+    {
+        $nomor = preg_replace('/\D+/', '', $this->no_wa_admin);
+
+        return str_starts_with($nomor, '0') ? '62'.substr($nomor, 1) : $nomor;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

@@ -161,7 +161,7 @@
         @endif
 
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mt-5 pb-4 border-b border-border-orange-subtle">
-          <a href="https://wa.me/6281227004455?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-label text-label-md text-charcoal hover:text-primary-orange transition-colors">
+          <a href="https://wa.me/{{ $toko->nomorWaLink() }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-label text-label-md text-charcoal hover:text-primary-orange transition-colors">
             <span class="material-symbols-outlined text-2xl text-primary-orange" aria-hidden="true">chat</span>
             <span>Tanya via WhatsApp mengenai {{ $topikWa }}</span>
           </a>

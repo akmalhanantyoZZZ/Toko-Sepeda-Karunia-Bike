@@ -174,8 +174,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <footer class="bg-surface-card border-t border-border-orange-subtle py-6">
     <div class="max-w-7xl mx-auto px-10 flex items-center justify-between text-body-md">
-      <p class="text-text-secondary">Jl. Jenderal Sudirman No. 412, Purwokerto Timur, Jawa Tengah</p>
-      <p class="font-label text-label-md text-primary-orange">WA Owner: +62 812-2700-4455</p>
+      <p class="text-text-secondary">{{ $toko->alamat_lengkap }}<br>{{ $toko->jam_buka }}</p>
+      <p class="font-label text-label-md text-primary-orange">WA Owner: {{ $toko->no_wa_admin }}</p>
     </div>
   </footer>
 </body>

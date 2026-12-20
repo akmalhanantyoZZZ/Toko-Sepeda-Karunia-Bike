@@ -169,7 +169,7 @@ globalThis.tailwind.config = {
                 <input type="radio" name="delivery" value="pickup" {{ $defaultDelivery === 'pickup' ? 'checked' : '' }} onchange="updateDeliveryMode()" class="mt-1 text-primary-orange focus:ring-primary-orange">
                 <div>
                   <span class="font-label text-label-lg text-charcoal block">Ambil di Toko</span>
-                  <span class="font-body text-body-md text-text-secondary">Gratis &bull; Jl. Jend. Sudirman No. 412</span>
+                  <span class="font-body text-body-md text-text-secondary">Gratis &bull; {{ $toko->alamat_lengkap }}</span>
                 </div>
               </label>
               <label id="delivery-ship-card" class="flex items-start gap-3 p-4 rounded-md border-2 border-primary-orange bg-light-orange-tint cursor-pointer transition-colors">
@@ -312,7 +312,7 @@ globalThis.tailwind.config = {
     </form>
   </main>
 
-  <a href="https://wa.me/6281227004455" target="_blank" rel="noopener noreferrer" aria-label="Tanya via WhatsApp" class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-status-selesai hover:bg-green-700 text-surface-card font-label text-label-md shadow-xl transition-colors">
+  <a href="https://wa.me/{{ $toko->nomorWaLink() }}" target="_blank" rel="noopener noreferrer" aria-label="Tanya via WhatsApp" class="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-status-selesai hover:bg-green-700 text-surface-card font-label text-label-md shadow-xl transition-colors">
     <span class="material-symbols-outlined">chat</span>
     <span>Tanya WhatsApp</span>
   </a>

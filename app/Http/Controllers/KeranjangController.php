@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\StoreSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -223,7 +224,7 @@ class KeranjangController extends Controller
                     } while (Order::where('kode_order', $kodeOrder)->exists());
 
                     if ($metodePengiriman === 'ambil_toko') {
-                        $alamatFinal = 'Ambil di Toko (Jl. Jenderal Sudirman No. 412, Purwokerto Timur)';
+                        $alamatFinal = 'Ambil di Toko ('.StoreSetting::aktif()->alamat_lengkap.')';
                     } else {
                         $jalan = trim((string) ($validated['alamat_jalan'] ?? ''));
                         $kecamatan = trim((string) ($validated['kecamatan'] ?? ''));

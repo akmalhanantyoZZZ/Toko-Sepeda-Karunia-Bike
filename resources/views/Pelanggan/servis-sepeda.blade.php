@@ -87,7 +87,7 @@
             <p class="font-body text-body-md text-text-secondary">Simpan kode ini untuk memantau progres servis</p>
             <div class="grid grid-cols-2 gap-3 pt-2">
               <a href="{{ route('cek-status', ['kode' => $bookedService->kode_servis]) }}" class="py-3 px-4 rounded-md bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-sm transition-colors">Cek Status Servis</a>
-              <a href="https://wa.me/6281227004455?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-md bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-sm inline-flex items-center justify-center gap-1.5 transition-colors">
+              <a href="https://wa.me/{{ $toko->nomorWaLink() }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-md bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-sm inline-flex items-center justify-center gap-1.5 transition-colors">
                 <svg class="w-4 h-4 fill-current text-surface-card" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Z"></path></svg>
                 <span>Konfirmasi via WA</span>
               </a>

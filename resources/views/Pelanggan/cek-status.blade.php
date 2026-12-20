@@ -195,7 +195,7 @@
             @php
               $pesanWa = urlencode("Halo Karunia Bike, saya ingin menanyakan status sewa dengan kode {$kodeHasil}.");
             @endphp
-            <a href="https://wa.me/6281227004455?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-md bg-primary-orange px-5 py-3 font-label text-label-md text-white transition-colors hover:bg-dark-orange">
+            <a href="https://wa.me/{{ $toko->nomorWaLink() }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-md bg-primary-orange px-5 py-3 font-label text-label-md text-white transition-colors hover:bg-dark-orange">
               <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
               Tanya via WhatsApp
             </a>

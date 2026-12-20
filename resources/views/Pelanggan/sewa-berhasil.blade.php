@@ -143,7 +143,7 @@
           <a href="{{ route('cek-status', ['kode' => $kodeSewa]) }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-primary-orange px-6 py-3 font-label text-label-md text-white transition-colors hover:bg-dark-orange">
             Cek Status Sewa
           </a>
-          <a href="https://wa.me/6281227004455?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-full border border-primary-orange px-6 py-3 font-label text-label-md text-primary-orange transition-colors hover:bg-light-orange-tint">
+          <a href="https://wa.me/{{ $toko->nomorWaLink() }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-full border border-primary-orange px-6 py-3 font-label text-label-md text-primary-orange transition-colors hover:bg-light-orange-tint">
             <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
             Konfirmasi via WhatsApp
           </a>
