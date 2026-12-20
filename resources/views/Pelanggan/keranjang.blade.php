@@ -9,10 +9,16 @@
       'mtb' => 'Sepeda MTB',
       'road_bike' => 'Road Bike',
       'folding_bike' => 'Sepeda Lipat',
+      'sepeda_anak' => 'Sepeda Anak',
+      'sepeda_listrik' => 'Sepeda Listrik',
       'sepeda_tidak_utuh' => 'Sepeda Tidak Utuh',
       'aksesoris' => 'Aksesori',
       'helm' => 'Aksesori • Helm',
       'lampu' => 'Aksesori • Lampu',
+      'gembok' => 'Aksesori • Gembok',
+      'pompa' => 'Aksesori • Pompa',
+      'sarung_tangan' => 'Aksesori • Sarung Tangan',
+      'botol_minum' => 'Aksesori • Botol Minum',
       'sparepart' => 'Sparepart',
     ];
   @endphp

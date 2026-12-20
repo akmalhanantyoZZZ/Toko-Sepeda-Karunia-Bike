@@ -6,12 +6,7 @@
   @php
     $bikes = $bikes ?? collect();
     $brands = $brands ?? collect();
-    $kategoriLabels = [
-      'mtb' => 'MTB',
-      'road_bike' => 'Road Bike',
-      'folding_bike' => 'Sepeda Lipat',
-      'sepeda_tidak_utuh' => 'Sepeda Tidak Utuh',
-    ];
+    $kategoriLabels = \App\Models\Product::KATEGORI_SEPEDA;
   @endphp
 
   <div class="max-w-7xl w-full mx-auto px-10 py-10">

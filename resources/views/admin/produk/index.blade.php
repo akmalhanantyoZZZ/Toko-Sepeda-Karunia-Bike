@@ -2,7 +2,8 @@
 
 @php
   $activeMenu = 'produk';
-  $kategoriSepeda = ['mtb', 'road_bike', 'folding_bike', 'sepeda_tidak_utuh'];
+  $kategoriSepeda = array_keys(\App\Models\Product::KATEGORI_SEPEDA);
+  $labelSemuaKategori = \App\Models\Product::KATEGORI_SEPEDA + \App\Models\Product::KATEGORI_AKSESORI;
   $productsCollection = collect($products ?? []);
   $sepedaList = $productsCollection->filter(fn ($p) => in_array(strtolower((string) ($p->kategori ?? '')), $kategoriSepeda, true))->values();
   $aksesoriList = $productsCollection->filter(fn ($p) => !in_array(strtolower((string) ($p->kategori ?? '')), $kategoriSepeda, true))->values();
@@ -60,14 +61,9 @@
       <span class="admin-category-wrap">
         <select class="admin-category" id="produk-kategori">
           <option value="">Semua Kategori</option>
-          <option value="mtb">MTB</option>
-          <option value="road_bike">Road Bike</option>
-          <option value="folding_bike">Folding Bike</option>
-          <option value="sepeda_tidak_utuh">Sepeda Tidak Utuh</option>
-          <option value="aksesoris">Aksesoris</option>
-          <option value="sparepart">Sparepart</option>
-          <option value="helm">Helm</option>
-          <option value="lampu">Lampu</option>
+          @foreach ($labelSemuaKategori as $slug => $label)
+            <option value="{{ $slug }}">{{ $label }}</option>
+          @endforeach
         </select>
         <img src="{{ asset('images/admin-produk/chevron-down.svg') }}" alt="">
       </span>
@@ -92,17 +88,7 @@
           @php
             $katSlug = strtolower((string) ($item->kategori ?? 'mtb'));
             $tipeTab = in_array($katSlug, $kategoriSepeda, true) ? 'sepeda' : 'aksesori';
-            $labelKategori = match ($katSlug) {
-                'mtb' => 'MTB',
-                'road_bike' => 'Road Bike',
-                'folding_bike' => 'Folding Bike',
-                'sepeda_tidak_utuh' => 'Sepeda Tidak Utuh',
-                'aksesoris' => 'Aksesoris',
-                'sparepart' => 'Sparepart',
-                'helm' => 'Helm',
-                'lampu' => 'Lampu',
-                default => strtoupper((string) ($item->kategori ?? 'MTB')),
-            };
+            $labelKategori = $labelSemuaKategori[$katSlug] ?? strtoupper($katSlug);
 
             $imgPath = $item->primaryImage->image_path ?? $item->gambar ?? null;
             $imgSrc = $imgPath

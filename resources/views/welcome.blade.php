@@ -152,12 +152,7 @@
 
       @php
         $featuredBikes = $featuredBikes ?? collect();
-        $kategoriLabels = [
-          'mtb' => 'MTB',
-          'road_bike' => 'Road Bike',
-          'folding_bike' => 'Sepeda Lipat',
-          'sepeda_tidak_utuh' => 'Sepeda Tidak Utuh',
-        ];
+        $kategoriLabels = \App\Models\Product::KATEGORI_SEPEDA;
       @endphp
 
       @if ($featuredBikes->isEmpty())

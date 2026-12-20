@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Rental;
 use App\Models\Service;
 use Carbon\CarbonPeriod;
@@ -17,16 +18,6 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    /**
-     * @var list<string>
-     */
-    private const KATEGORI_SEPEDA = ['mtb', 'road_bike', 'folding_bike', 'sepeda_tidak_utuh'];
-
-    /**
-     * @var list<string>
-     */
-    private const KATEGORI_AKSESORI = ['aksesoris', 'helm', 'lampu', 'sparepart'];
-
     public function index(Request $request)
     {
         $search = trim((string) $request->query('q', ''));
@@ -63,8 +54,8 @@ class DashboardController extends Controller
         $bulanGrafik = $now->copy()->locale('id')->translatedFormat('F Y');
 
         $layananStats = [
-            ['label' => 'Beli Sepeda', 'count' => $this->jumlahPesanan(self::KATEGORI_SEPEDA)],
-            ['label' => 'Beli Aksesori', 'count' => $this->jumlahPesanan(self::KATEGORI_AKSESORI)],
+            ['label' => 'Beli Sepeda', 'count' => $this->jumlahPesanan(array_keys(Product::KATEGORI_SEPEDA))],
+            ['label' => 'Beli Aksesori', 'count' => $this->jumlahPesanan(array_keys(Product::KATEGORI_AKSESORI))],
             ['label' => 'Sewa Sepeda', 'count' => Rental::query()->count()],
             ['label' => 'Servis Sepeda', 'count' => Service::query()->count()],
         ];

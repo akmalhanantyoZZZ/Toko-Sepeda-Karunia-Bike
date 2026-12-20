@@ -6,15 +6,11 @@ use App\Models\Product;
 
 class KatalogController extends Controller
 {
-    private array $kategoriSepeda = ['mtb', 'road_bike', 'folding_bike', 'sepeda_tidak_utuh'];
-
-    private array $kategoriAksesori = ['aksesoris', 'helm', 'lampu', 'sparepart'];
-
     public function beranda()
     {
         $featuredBikes = Product::with('primaryImage')
             ->where('is_active', true)
-            ->whereIn('kategori', $this->kategoriSepeda)
+            ->whereIn('kategori', array_keys(Product::KATEGORI_SEPEDA))
             ->latest()
             ->take(6)
             ->get();
@@ -26,7 +22,7 @@ class KatalogController extends Controller
     {
         $bikes = Product::with('primaryImage')
             ->where('is_active', true)
-            ->whereIn('kategori', $this->kategoriSepeda)
+            ->whereIn('kategori', array_keys(Product::KATEGORI_SEPEDA))
             ->latest()
             ->get();
 
@@ -39,7 +35,7 @@ class KatalogController extends Controller
     {
         $accessories = Product::with('primaryImage')
             ->where('is_active', true)
-            ->whereIn('kategori', $this->kategoriAksesori)
+            ->whereIn('kategori', array_keys(Product::KATEGORI_AKSESORI))
             ->latest()
             ->get();
 
@@ -53,8 +49,8 @@ class KatalogController extends Controller
         abort_unless($product->is_active, 404);
         $product->load('images');
 
-        $isAksesori = in_array($product->kategori, $this->kategoriAksesori, true);
-        $relatedCategories = $isAksesori ? $this->kategoriAksesori : $this->kategoriSepeda;
+        $isAksesori = isset(Product::KATEGORI_AKSESORI[$product->kategori]);
+        $relatedCategories = array_keys($isAksesori ? Product::KATEGORI_AKSESORI : Product::KATEGORI_SEPEDA);
 
         $relatedProducts = Product::with('primaryImage')
             ->where('is_active', true)

@@ -12,11 +12,7 @@
     $selectedBikeId = $selectedRentalBike?->id ?? '';
     $selectedImagePath = $selectedRentalBike?->primaryImage?->image_path ?? $selectedRentalBike?->gambar;
     $hasAvailableBikes = $rentalBikes->contains(fn ($bike) => $bike->stok_sewa > 0);
-    $categoryLabels = [
-        'mtb' => 'MTB',
-        'road_bike' => 'Road Bike',
-        'folding_bike' => 'Sepeda Lipat',
-    ];
+    $categoryLabels = \App\Models\Product::KATEGORI_SEPEDA;
   @endphp
 
   <div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 sm:py-10">

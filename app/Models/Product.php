@@ -6,6 +6,32 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
+    /**
+     * @var array<string, string>
+     */
+    public const KATEGORI_SEPEDA = [
+        'mtb' => 'MTB',
+        'road_bike' => 'Road Bike',
+        'folding_bike' => 'Sepeda Lipat',
+        'sepeda_anak' => 'Sepeda Anak',
+        'sepeda_listrik' => 'Listrik',
+        'sepeda_tidak_utuh' => 'Sepeda Tidak Utuh',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    public const KATEGORI_AKSESORI = [
+        'helm' => 'Helm',
+        'lampu' => 'Lampu',
+        'gembok' => 'Gembok',
+        'pompa' => 'Pompa',
+        'sarung_tangan' => 'Sarung Tangan',
+        'botol_minum' => 'Botol Minum',
+        'sparepart' => 'Sparepart',
+        'aksesoris' => 'Aksesoris',
+    ];
+
     protected $guarded = [];
 
     public function images()

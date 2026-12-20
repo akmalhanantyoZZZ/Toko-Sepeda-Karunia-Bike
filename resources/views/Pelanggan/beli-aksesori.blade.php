@@ -6,12 +6,7 @@
   @php
     $accessories = $accessories ?? collect();
     $brands = $brands ?? collect();
-    $kategoriLabels = [
-      'aksesoris' => 'Aksesoris',
-      'helm' => 'Helm',
-      'lampu' => 'Lampu',
-      'sparepart' => 'Sparepart',
-    ];
+    $kategoriLabels = \App\Models\Product::KATEGORI_AKSESORI;
   @endphp
 
   <div class="max-w-7xl w-full mx-auto px-10 py-10">
@@ -122,7 +117,7 @@
         <div id="filter-empty" class="{{ $accessories->isEmpty() ? '' : 'hidden' }} bg-surface-card rounded-xl border border-border-orange-subtle p-10 text-center">
           <span class="material-symbols-outlined text-4xl text-primary-orange mb-2 block">search_off</span>
           <h3 class="font-title text-title-lg text-charcoal mb-1">Tidak ada aksesori yang ditemukan</h3>
-          <p class="font-body text-body-md text-text-secondary mb-5">Coba ubah filter pencarian atau tambahkan produk kategori Aksesoris, Helm, Lampu, atau Sparepart di panel admin.</p>
+          <p class="font-body text-body-md text-text-secondary mb-5">Coba ubah filter pencarian atau tambahkan produk aksesori di panel admin.</p>
           <button type="button" onclick="resetAccFilters()" class="px-6 py-2.5 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-md transition-colors">
             Reset Filter
           </button>

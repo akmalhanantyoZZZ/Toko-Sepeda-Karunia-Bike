@@ -12,28 +12,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProdukController extends Controller
 {
-    private array $kategoriSepeda = [
-        'mtb',
-        'road_bike',
-        'folding_bike',
-        'sepeda_tidak_utuh',
-    ];
-
-    private array $kategoriValid = [
-        'mtb',
-        'road_bike',
-        'folding_bike',
-        'sepeda_tidak_utuh',
-        'sparepart',
-        'aksesoris',
-        'helm',
-        'lampu',
-    ];
-
     public function index(Request $request): View
     {
         $query = Product::with('primaryImage')->latest();
@@ -61,8 +44,8 @@ class ProdukController extends Controller
         $products = $query->get();
         $allProducts = Product::select('id', 'kategori')->get();
 
-        $sepedaCount = $allProducts->whereIn('kategori', $this->kategoriSepeda)->count();
-        $aksesoriCount = $allProducts->whereNotIn('kategori', $this->kategoriSepeda)->count();
+        $sepedaCount = $allProducts->whereIn('kategori', array_keys(Product::KATEGORI_SEPEDA))->count();
+        $aksesoriCount = $allProducts->whereNotIn('kategori', array_keys(Product::KATEGORI_SEPEDA))->count();
 
         return view('admin.produk.index', [
             'products' => $products,
@@ -82,7 +65,7 @@ class ProdukController extends Controller
         return view($viewName, [
             'product' => null,
             'isEdit' => false,
-            'kategoriSepeda' => $this->kategoriSepeda,
+            'kategoriSepeda' => array_keys(Product::KATEGORI_SEPEDA),
         ]);
     }
 
@@ -90,7 +73,7 @@ class ProdukController extends Controller
     {
         $validated = $request->validate([
             'nama_produk' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', 'in:'.implode(',', $this->kategoriValid)],
+            'kategori' => ['required', 'string', Rule::in(array_keys(Product::KATEGORI_SEPEDA + Product::KATEGORI_AKSESORI))],
             'merek' => ['nullable', 'string', 'max:100'],
             'harga' => ['required', 'integer', 'min:0'],
             'stok' => ['required', 'integer', 'min:0'],
@@ -149,7 +132,7 @@ class ProdukController extends Controller
         return view($viewName, [
             'product' => $produk,
             'isEdit' => true,
-            'kategoriSepeda' => $this->kategoriSepeda,
+            'kategoriSepeda' => array_keys(Product::KATEGORI_SEPEDA),
         ]);
     }
 
@@ -157,7 +140,7 @@ class ProdukController extends Controller
     {
         $validated = $request->validate([
             'nama_produk' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', 'in:'.implode(',', $this->kategoriValid)],
+            'kategori' => ['required', 'string', Rule::in(array_keys(Product::KATEGORI_SEPEDA + Product::KATEGORI_AKSESORI))],
             'merek' => ['nullable', 'string', 'max:100'],
             'harga' => ['required', 'integer', 'min:0'],
             'stok' => ['required', 'integer', 'min:0'],
@@ -281,7 +264,7 @@ class ProdukController extends Controller
 
     private function normalizeProductPayload(Request $request, array $validated): array
     {
-        $isSepeda = in_array($validated['kategori'], $this->kategoriSepeda, true);
+        $isSepeda = isset(Product::KATEGORI_SEPEDA[$validated['kategori']]);
         $isSewa = $isSepeda ? $request->boolean('is_sewa') : false;
 
         return [

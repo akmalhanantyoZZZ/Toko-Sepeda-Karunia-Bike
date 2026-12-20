@@ -237,14 +237,9 @@
                                 name="kategori"
                                 class="w-full rounded-xl border-[var(--border-warm)] bg-white text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent-terracotta)] focus:ring-[var(--accent-terracotta)]"
                             >
-                                <option value="mtb" {{ $kategoriVal === 'mtb' ? 'selected' : '' }}>MTB</option>
-                                <option value="road_bike" {{ $kategoriVal === 'road_bike' ? 'selected' : '' }}>Road Bike</option>
-                                <option value="folding_bike" {{ $kategoriVal === 'folding_bike' ? 'selected' : '' }}>Folding Bike</option>
-                                <option value="sepeda_tidak_utuh" {{ $kategoriVal === 'sepeda_tidak_utuh' ? 'selected' : '' }}>Sepeda Tidak Utuh</option>
-                                <option value="aksesoris" {{ $kategoriVal === 'aksesoris' ? 'selected' : '' }}>Aksesoris</option>
-                                <option value="sparepart" {{ $kategoriVal === 'sparepart' ? 'selected' : '' }}>Sparepart</option>
-                                <option value="helm" {{ $kategoriVal === 'helm' ? 'selected' : '' }}>Helm</option>
-                                <option value="lampu" {{ $kategoriVal === 'lampu' ? 'selected' : '' }}>Lampu</option>
+                                @foreach (\App\Models\Product::KATEGORI_SEPEDA + \App\Models\Product::KATEGORI_AKSESORI as $slug => $label)
+                                    <option value="{{ $slug }}" @selected($kategoriVal === $slug)>{{ $label }}</option>
+                                @endforeach
                             </select>
                         </div>
 

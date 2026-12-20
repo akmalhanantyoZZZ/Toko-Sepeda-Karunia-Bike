@@ -4,16 +4,7 @@
 
 @section('content')
   @php
-    $kategoriLabels = [
-      'mtb' => 'MTB',
-      'road_bike' => 'Road Bike',
-      'folding_bike' => 'Sepeda Lipat',
-      'sepeda_tidak_utuh' => 'Sepeda Tidak Utuh',
-      'aksesoris' => 'Aksesoris',
-      'helm' => 'Helm',
-      'lampu' => 'Lampu',
-      'sparepart' => 'Sparepart',
-    ];
+    $kategoriLabels = \App\Models\Product::KATEGORI_SEPEDA + \App\Models\Product::KATEGORI_AKSESORI;
 
     $labelKat = $kategoriLabels[$product->kategori] ?? ucfirst($product->kategori);
     $backUrl = $isAksesori ? url('/aksesori') : url('/beli-sepeda');
