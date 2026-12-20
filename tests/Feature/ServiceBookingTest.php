@@ -71,6 +71,29 @@ class ServiceBookingTest extends TestCase
         $this->assertDatabaseCount('services', 0);
     }
 
+    public function test_customer_sees_the_mechanic_progress(): void
+    {
+        $service = Service::query()->create([
+            ...$this->bookingData(),
+            'kode_servis' => 'SV-CATAT',
+            'status_servis' => 'dikerjakan',
+            'estimasi_biaya' => 85000,
+            'estimasi_selesai' => '2026-12-18',
+            'catatan_mekanik' => 'Kampas rem diganti',
+        ]);
+        $pencarian = ['kode' => 'SV-CATAT', 'no_wa' => $service->no_wa];
+
+        $this->post(route('cek-status.search'), $pencarian)
+            ->assertOk()
+            ->assertSeeInOrder(['16 Des 2026', 'Rp 85.000', 'Estimasi Selesai', '18 Des 2026', 'Catatan Mekanik', 'Kampas rem diganti']);
+
+        $service->update(['estimasi_biaya' => 0, 'estimasi_selesai' => null, 'catatan_mekanik' => null]);
+
+        $this->post(route('cek-status.search'), $pencarian)
+            ->assertOk()
+            ->assertSeeInOrder(['Estimasi Biaya', 'Belum ditentukan', 'Estimasi Selesai', 'Belum ditentukan', 'Belum ada catatan']);
+    }
+
     /**
      * @return array<string, string>
      */

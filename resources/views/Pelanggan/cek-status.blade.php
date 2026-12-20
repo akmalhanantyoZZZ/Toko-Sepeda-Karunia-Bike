@@ -238,7 +238,7 @@
             </div>
             <div>
               <dt class="font-label text-label-sm text-text-secondary">Tanggal Booking</dt>
-              <dd class="font-label text-label-md text-charcoal">{{ $hasil->tanggal_booking ? \Illuminate\Support\Carbon::parse($hasil->tanggal_booking)->translatedFormat('d M Y') : '-' }}</dd>
+              <dd class="font-label text-label-md text-charcoal">{{ $hasil->tanggal_booking ? \Illuminate\Support\Carbon::parse($hasil->tanggal_booking)->locale('id')->translatedFormat('d M Y') : '-' }}</dd>
             </div>
             <div class="sm:col-span-2">
               <dt class="font-label text-label-sm text-text-secondary">Keluhan</dt>
@@ -250,7 +250,15 @@
             </div>
             <div>
               <dt class="font-label text-label-sm text-text-secondary">Estimasi Biaya</dt>
-              <dd class="font-label text-label-md text-charcoal">Rp {{ number_format((int) ($hasil->estimasi_biaya ?? 0), 0, ',', '.') }}</dd>
+              <dd class="font-label text-label-md text-charcoal">{{ $hasil->estimasi_biaya > 0 ? 'Rp '.number_format($hasil->estimasi_biaya, 0, ',', '.') : 'Belum ditentukan' }}</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="font-label text-label-sm text-text-secondary">Estimasi Selesai</dt>
+              <dd class="font-label text-label-md text-charcoal">{{ $hasil->estimasi_selesai ? \Illuminate\Support\Carbon::parse($hasil->estimasi_selesai)->locale('id')->translatedFormat('d M Y') : 'Belum ditentukan' }}</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="font-label text-label-sm text-text-secondary">Catatan Mekanik</dt>
+              <dd class="whitespace-pre-line font-body text-body-md text-charcoal">{{ $hasil->catatan_mekanik ?: 'Belum ada catatan' }}</dd>
             </div>
           </dl>
         @endif
