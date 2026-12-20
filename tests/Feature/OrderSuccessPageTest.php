@@ -40,6 +40,23 @@ class OrderSuccessPageTest extends TestCase
             ->assertDontSee('Total yang Harus Dibayar');
     }
 
+    public function test_guest_must_sign_in_to_open_success_pages(): void
+    {
+        $order = $this->createOrder();
+
+        $this->get(route('checkout.berhasil', $order->kode_order))->assertRedirectToRoute('login');
+        $this->get(route('sewa.berhasil', 'SW-TES01'))->assertRedirectToRoute('login');
+    }
+
+    public function test_other_customer_cannot_open_the_success_page(): void
+    {
+        $order = $this->createOrder();
+
+        $this->actingAs($this->createUser('lain@example.test'))
+            ->get(route('checkout.berhasil', $order->kode_order))
+            ->assertForbidden();
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */

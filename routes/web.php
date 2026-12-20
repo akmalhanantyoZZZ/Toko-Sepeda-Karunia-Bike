@@ -25,7 +25,7 @@ Route::get('/produk/{product}', [KatalogController::class, 'detailProduk'])->nam
 // Modul Sewa Sepeda
 Route::get('/sewa-sepeda', [SewaController::class, 'index'])->name('sewa.index');
 Route::post('/sewa-sepeda', [SewaController::class, 'store'])->name('sewa.store');
-Route::get('/sewa-berhasil/{kodeSewa}', [SewaController::class, 'berhasil'])->name('sewa.berhasil');
+Route::get('/sewa-berhasil/{kodeSewa}', [SewaController::class, 'berhasil'])->middleware('auth')->name('sewa.berhasil');
 
 // Modul Booking Servis
 Route::get('/servis', [ServisController::class, 'index'])->name('servis.index');
@@ -42,7 +42,7 @@ Route::patch('/keranjang/update/{productId}', [KeranjangController::class, 'upda
 Route::delete('/keranjang/hapus/{productId}', [KeranjangController::class, 'hapus'])->name('keranjang.hapus');
 Route::get('/checkout', [KeranjangController::class, 'showCheckout'])->name('checkout.index');
 Route::post('/checkout', [KeranjangController::class, 'checkout'])->name('keranjang.checkout');
-Route::get('/checkout/berhasil/{kodeOrder}', [KeranjangController::class, 'berhasil'])->name('checkout.berhasil');
+Route::get('/checkout/berhasil/{kodeOrder}', [KeranjangController::class, 'berhasil'])->middleware('auth')->name('checkout.berhasil');
 
 // Autentikasi
 Route::get('/login', [AuthController::class, 'showCustomerLogin'])->name('login');
