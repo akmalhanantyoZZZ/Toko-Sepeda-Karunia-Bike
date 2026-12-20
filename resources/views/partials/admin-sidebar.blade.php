@@ -2,7 +2,7 @@
   $activeMenu = $activeMenu ?? 'produk';
   $operationalLinks = [
       ['key' => 'dashboard', 'label' => 'Dashboard', 'url' => '/admin/dashboard', 'icon' => 'dashboard.svg'],
-      ['key' => 'produk', 'label' => 'Produk', 'url' => '/admin-produk-preview', 'icon' => 'products.svg'],
+      ['key' => 'produk', 'label' => 'Produk', 'url' => '/admin/produk', 'icon' => 'products.svg'],
       ['key' => 'pesanan-beli', 'label' => 'Pesanan Beli', 'url' => '/admin/pesanan-beli', 'icon' => 'orders.svg'],
       ['key' => 'pesanan-sewa', 'label' => 'Pesanan Sewa', 'url' => '/admin/pesanan-sewa', 'icon' => 'rentals.svg'],
       ['key' => 'servis', 'label' => 'Servis', 'url' => '/admin/servis', 'icon' => 'service.svg'],

@@ -38,6 +38,19 @@ class AdminProductListTest extends TestCase
         $this->get(route('katalog.sepeda'))->assertOk()->assertSee('Polygon Saklar');
     }
 
+    public function test_product_list_is_only_open_to_admins(): void
+    {
+        $this->get('/admin-produk-preview')->assertNotFound();
+        $this->get(route('admin.produk.index'))->assertRedirectToRoute('admin.login');
+    }
+
+    public function test_product_menu_opens_the_protected_list(): void
+    {
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.produk.index'))
+            ->assertSee('href="'.route('admin.produk.index').'"', false);
+    }
+
     private function createUser(string $role): User
     {
         return User::query()->create([

@@ -52,8 +52,6 @@ Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallbac
 Route::post('/auth/quick-login', [AuthController::class, 'quickLocalLogin'])->name('auth.quick');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/admin-produk-preview', [ProdukController::class, 'index'])->name('admin.produk.preview');
-
 // Panel Admin Terproteksi
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
