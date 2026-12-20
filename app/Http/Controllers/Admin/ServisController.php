@@ -87,34 +87,7 @@ class ServisController extends Controller
 
     public function showByKode(string $kode)
     {
-        $kodeBersih = strtoupper(trim($kode));
-        $service = null;
-
-        if (Schema::hasTable('services')) {
-            if (Schema::hasColumn('services', 'kode_servis')) {
-                $service = Service::whereRaw('UPPER(kode_servis) = ?', [$kodeBersih])->first();
-            }
-
-            if (! $service && preg_match('/^SV-0*(\d+)$/i', $kodeBersih, $matches)) {
-                $service = Service::find((int) $matches[1]);
-            }
-        }
-
-        if (! $service) {
-            $service = (object) [
-                'id' => null,
-                'kode_servis' => $kodeBersih !== '' ? $kodeBersih : 'SV-0007',
-                'nama_pelanggan' => 'Alin',
-                'no_wa' => '081234567890',
-                'jenis_sepeda' => 'Polygon Xtrada 7',
-                'tanggal_booking' => '2026-12-05',
-                'keluhan' => 'Rantai loncat saat pindah gigi dan rem belakang kurang pakem.',
-                'status_servis' => 'dikerjakan',
-                'estimasi_selesai' => '2026-12-07',
-                'estimasi_biaya' => 85000,
-                'catatan_mekanik' => 'Penggantian rantai dan setel rem',
-            ];
-        }
+        $service = Service::where('kode_servis', strtoupper(trim($kode)))->firstOrFail();
 
         return view('admin.servis.show', compact('service'));
     }

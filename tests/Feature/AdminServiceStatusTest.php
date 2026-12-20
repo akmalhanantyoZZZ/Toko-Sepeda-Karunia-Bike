@@ -101,6 +101,15 @@ class AdminServiceStatusTest extends TestCase
         $this->put(route('admin.servis.update-kode', 'SV-0007'), $payload)->assertNotFound();
     }
 
+    public function test_opening_a_service_by_code_returns_404_for_an_unknown_code(): void
+    {
+        $this->createService(['kode_servis' => 'SV-KODE1']);
+        $this->actingAs($this->createUser('admin'));
+
+        $this->get(route('admin.servis.show-kode', 'sv-kode1'))->assertOk()->assertSee('Rem belakang berdecit');
+        $this->get(route('admin.servis.show-kode', 'NGAWUR'))->assertNotFound();
+    }
+
     public function test_customer_cannot_update_service_status(): void
     {
         $service = $this->createService();
