@@ -23,12 +23,11 @@
 </head>
 <body class="antialiased">
     @php
-        $namaToko = old('nama_toko', $pengaturan['nama_toko'] ?? 'Karunia Bike Purwokerto');
-        $noWaAdmin = old('no_wa_admin', $pengaturan['no_wa_admin'] ?? '+62 812-2700-4455');
-        $alamatLengkap = old('alamat_lengkap', $pengaturan['alamat_lengkap'] ?? 'Jl. Jenderal Sudirman No. 412, Purwokerto Timur, Jawa Tengah');
-        $jamBuka = old('jam_buka', $pengaturan['jam_buka'] ?? 'Buka setiap hari 08.00–20.00 WIB');
-        $emails = old('emails', $pengaturan['emails'] ?? ['admin@karuniabike.id', 'hendra.karunia@gmail.com']);
-        $emails = is_array($emails) ? array_values(array_filter($emails)) : ['admin@karuniabike.id'];
+        $namaToko = old('nama_toko', $pengaturan->nama_toko);
+        $noWaAdmin = old('no_wa_admin', $pengaturan->no_wa_admin);
+        $alamatLengkap = old('alamat_lengkap', $pengaturan->alamat_lengkap);
+        $jamBuka = old('jam_buka', $pengaturan->jam_buka);
+        $emails = array_filter((array) old('emails', $pengaturan->emails));
     @endphp
 
     <div class="min-h-screen flex">
