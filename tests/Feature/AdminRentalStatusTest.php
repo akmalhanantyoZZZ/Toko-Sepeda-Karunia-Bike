@@ -136,6 +136,24 @@ class AdminRentalStatusTest extends TestCase
         $this->assertSame(0, $rental->product->fresh()->stok_sewa);
     }
 
+    public function test_admin_note_is_stored_with_the_rental(): void
+    {
+        $rental = $this->createRental();
+
+        $this->actingAs($this->createUser('admin'))
+            ->put(route('admin.pesanan-sewa.update-status', $rental->kode_sewa), [
+                'status_sewa' => 'Dikonfirmasi',
+                'catatan_admin' => 'KTP asli dititipkan',
+            ]);
+
+        $this->assertSame('KTP asli dititipkan', $rental->fresh()->catatan_admin);
+
+        $this->flushSession();
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.pesanan-sewa.show', $rental->kode_sewa))
+            ->assertSee('KTP asli dititipkan');
+    }
+
     public function test_customer_cannot_update_rental_status(): void
     {
         $rental = $this->createRental();

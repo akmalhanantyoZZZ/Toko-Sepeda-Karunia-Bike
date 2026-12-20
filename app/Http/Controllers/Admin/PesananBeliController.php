@@ -130,6 +130,6 @@ class PesananBeliController extends Controller
 
         return redirect()
             ->route('admin.pesanan-beli.show', ['kode' => $kode])
-            ->with('success', 'Perubahan status pesanan berhasil disimpan.');
+            ->with('success', "Status pesanan {$kode} berhasil disimpan.");
     }
 }

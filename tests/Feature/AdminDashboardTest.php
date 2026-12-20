@@ -100,6 +100,35 @@ class AdminDashboardTest extends TestCase
         ], array_column($response->viewData('notifikasiAdmin'), 'url'));
     }
 
+    public function test_cancelled_transactions_are_left_out_of_revenue_and_service_totals(): void
+    {
+        $lunas = ['status_pembayaran' => 'lunas', 'waktu_bayar' => now()];
+        $this->createOrder('BL-AKTIF', ['total_harga' => 250000, ...$lunas]);
+        $this->createOrder('BL-BATAL', ['total_harga' => 7000000, 'status_pesanan' => 'dibatalkan', ...$lunas]);
+        $this->createRental('SW-BATAL', ['total_harga' => 90000, 'status_sewa' => 'dibatalkan', ...$lunas]);
+        $this->createService(['status_servis' => 'dibatalkan']);
+
+        $response = $this->actingAs($this->createUser('admin'))->get(route('admin.dashboard'));
+
+        $this->assertSame(250000, $response->viewData('kpis')['pendapatan']);
+        $this->assertSame(
+            ['Beli Sepeda' => 1, 'Beli Aksesori' => 0, 'Sewa Sepeda' => 0, 'Servis Sepeda' => 0],
+            array_column($response->viewData('layananStats'), 'count', 'label'),
+        );
+    }
+
+    public function test_search_finds_transactions_outside_the_newest_ones(): void
+    {
+        $this->createOrder('BL-LAMA1', ['created_at' => now()->subMonth()]);
+        foreach (range(1, 5) as $nomor) {
+            $this->createOrder("BL-BARU{$nomor}");
+        }
+
+        $response = $this->actingAs($this->createUser('admin'))->get(route('admin.dashboard', ['q' => 'lama1']));
+
+        $this->assertSame(['BL-LAMA1'], $response->viewData('pesananTerbaru')->pluck('kode')->all());
+    }
+
     public function test_empty_dashboard_shows_no_sample_data(): void
     {
         $this->actingAs($this->createUser('admin'))

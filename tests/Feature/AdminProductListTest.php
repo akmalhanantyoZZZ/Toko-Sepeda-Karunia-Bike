@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -36,6 +37,30 @@ class AdminProductListTest extends TestCase
 
         $this->postJson(route('admin.produk.toggle', $product))->assertOk()->assertJson(['is_active' => true]);
         $this->get(route('katalog.sepeda'))->assertOk()->assertSee('Polygon Saklar');
+    }
+
+    public function test_product_form_explains_mistakes_in_indonesian(): void
+    {
+        $product = Product::query()->create(['nama_produk' => 'Polygon Lama', 'kategori' => 'mtb', 'harga' => 5000000, 'stok' => 2]);
+        $isian = [
+            'nama_produk' => '',
+            'kategori' => 'pesawat',
+            'harga' => -1,
+            'stok' => '2,5',
+            'is_active' => 1,
+            'images' => [UploadedFile::fake()->create('katalog.pdf', 10, 'application/pdf')],
+        ];
+        $pesan = [
+            'nama_produk' => 'Nama produk wajib diisi.',
+            'kategori' => 'Kategori yang dipilih tidak tersedia.',
+            'harga' => 'Harga jual tidak boleh kurang dari 0.',
+            'stok' => 'Stok jual harus berupa angka bulat tanpa titik atau koma.',
+            'images.0' => 'Foto produk harus berupa gambar.',
+        ];
+        $this->actingAs($this->createUser('admin'));
+
+        $this->post(route('admin.produk.store'), $isian)->assertSessionHasErrors($pesan);
+        $this->put(route('admin.produk.update', $product), $isian)->assertSessionHasErrors($pesan);
     }
 
     public function test_product_list_is_only_open_to_admins(): void

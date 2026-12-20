@@ -56,21 +56,35 @@ class DashboardController extends Controller
         $layananStats = [
             ['label' => 'Beli Sepeda', 'count' => $this->jumlahPesanan(array_keys(Product::KATEGORI_SEPEDA))],
             ['label' => 'Beli Aksesori', 'count' => $this->jumlahPesanan(array_keys(Product::KATEGORI_AKSESORI))],
-            ['label' => 'Sewa Sepeda', 'count' => Rental::query()->count()],
-            ['label' => 'Servis Sepeda', 'count' => Service::query()->count()],
+            ['label' => 'Sewa Sepeda', 'count' => Rental::query()->where('status_sewa', '!=', 'dibatalkan')->count()],
+            ['label' => 'Servis Sepeda', 'count' => Service::query()->where('status_servis', '!=', 'dibatalkan')->count()],
         ];
 
-        $pesananTerbaru = Order::query()->with('user')->latest()->latest('id')->limit(5)->get()
+        $pesananTerbaru = Order::query()
+            ->with('user')
+            ->when($search !== '', fn (EloquentBuilder $query) => $query->where(
+                fn (EloquentBuilder $query) => $query->whereLike('kode_order', "%{$search}%")
+                    ->orWhereHas('user', fn (EloquentBuilder $user) => $user->whereLike('name', "%{$search}%"))
+            ))
+            ->latest()
+            ->latest('id')
+            ->limit(5)
+            ->get()
             ->map(fn (Order $order): object => (object) [
                 'kode' => $order->kode_order,
                 'pelanggan' => $order->user->name,
                 'total' => $order->total_harga,
                 'status' => Order::LABEL_STATUS[$order->status_pesanan],
-                'type' => $order->status_pesanan === 'selesai' ? 'selesai' : 'proses',
+                'type' => match ($order->status_pesanan) {
+                    'selesai' => 'selesai',
+                    'dibatalkan' => 'batal',
+                    default => 'proses',
+                },
             ]);
 
         $servisTindakan = Service::query()
             ->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses'])
+            ->when($search !== '', fn (EloquentBuilder $query) => $query->whereAny(['kode_servis', 'nama_pelanggan', 'jenis_sepeda'], 'like', "%{$search}%"))
             ->latest('id')
             ->limit(3)
             ->get()
@@ -88,6 +102,11 @@ class DashboardController extends Controller
         $sewaMenungguKonfirmasi = Rental::query()
             ->with(['user', 'product'])
             ->where('status_sewa', 'menunggu_bayar')
+            ->when($search !== '', fn (EloquentBuilder $query) => $query->where(
+                fn (EloquentBuilder $query) => $query->whereLike('kode_sewa', "%{$search}%")
+                    ->orWhereHas('user', fn (EloquentBuilder $user) => $user->whereLike('name', "%{$search}%"))
+                    ->orWhereHas('product', fn (EloquentBuilder $product) => $product->whereLike('nama_produk', "%{$search}%"))
+            ))
             ->latest('id')
             ->limit(2)
             ->get()
@@ -96,16 +115,6 @@ class DashboardController extends Controller
                 'meta' => $rental->product->nama_produk.' • '.$rental->user->name,
                 'jadwal' => $rental->jadwal(),
             ]);
-
-        if ($search !== '') {
-            $needle = mb_strtolower($search);
-            $pesananTerbaru = $pesananTerbaru->filter(fn ($item) => str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->pelanggan), $needle)
-            )->values();
-            $servisTindakan = $servisTindakan->filter(fn ($item) => str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->meta), $needle)
-            )->values();
-            $sewaMenungguKonfirmasi = $sewaMenungguKonfirmasi->filter(fn ($item) => str_contains(mb_strtolower($item->kode), $needle) || str_contains(mb_strtolower($item->meta), $needle)
-            )->values();
-        }
 
         $notifikasiAdmin = $this->notifikasi();
 
@@ -164,13 +173,15 @@ class DashboardController extends Controller
 
     /**
      * Pembayaran beli, sewa, dan servis yang sudah lunas, dijumlahkan per tanggal.
+     * Transaksi yang dibatalkan tidak dihitung karena uangnya dikembalikan ke pelanggan.
      *
      * @return Collection<string, int>
      */
     private function pendapatanHarian(Carbon $sejak): Collection
     {
-        $lunas = fn (string $tabel): Builder => DB::table($tabel)
+        $lunas = fn (string $tabel, string $kolomStatus): Builder => DB::table($tabel)
             ->where('status_pembayaran', 'lunas')
+            ->where($kolomStatus, '!=', 'dibatalkan')
             ->selectRaw('total_harga, COALESCE(waktu_bayar, created_at) as waktu');
         $servisLunas = DB::table('services')
             ->where('status_pembayaran', 'lunas_di_toko')
@@ -178,7 +189,7 @@ class DashboardController extends Controller
             ->selectRaw('estimasi_biaya as total_harga, COALESCE(waktu_bayar, created_at) as waktu');
 
         return DB::query()
-            ->fromSub($lunas('orders')->unionAll($lunas('rentals'))->unionAll($servisLunas), 'pembayaran')
+            ->fromSub($lunas('orders', 'status_pesanan')->unionAll($lunas('rentals', 'status_sewa'))->unionAll($servisLunas), 'pembayaran')
             ->where('waktu', '>=', $sejak->toDateTimeString())
             ->get()
             ->groupBy(fn (object $baris): string => Carbon::parse($baris->waktu)->toDateString())
@@ -191,6 +202,7 @@ class DashboardController extends Controller
     private function jumlahPesanan(array $kategori): int
     {
         return Order::query()
+            ->where('status_pesanan', '!=', 'dibatalkan')
             ->whereHas('items.product', fn (EloquentBuilder $query) => $query->whereIn('kategori', $kategori))
             ->count();
     }

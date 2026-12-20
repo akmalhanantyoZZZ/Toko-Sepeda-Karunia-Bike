@@ -71,22 +71,7 @@ class ProdukController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama_produk' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', Rule::in(array_keys(Product::KATEGORI_SEPEDA + Product::KATEGORI_AKSESORI))],
-            'merek' => ['nullable', 'string', 'max:100'],
-            'harga' => ['required', 'integer', 'min:0'],
-            'stok' => ['required', 'integer', 'min:0'],
-            'berat_gram' => ['nullable', 'integer', 'min:0'],
-            'deskripsi' => ['nullable', 'string'],
-            'spesifikasi' => ['nullable', 'string'],
-            'is_active' => ['required', 'boolean'],
-            'is_sewa' => ['nullable', 'boolean'],
-            'harga_sewa_per_hari' => ['nullable', 'integer', 'min:0'],
-            'stok_sewa' => ['nullable', 'integer', 'min:0'],
-            'images' => ['nullable', 'array'],
-            'images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        $validated = $this->validasiProduk($request);
 
         $uploadedPaths = [];
 
@@ -138,21 +123,7 @@ class ProdukController extends Controller
 
     public function update(Request $request, Product $produk): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama_produk' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', Rule::in(array_keys(Product::KATEGORI_SEPEDA + Product::KATEGORI_AKSESORI))],
-            'merek' => ['nullable', 'string', 'max:100'],
-            'harga' => ['required', 'integer', 'min:0'],
-            'stok' => ['required', 'integer', 'min:0'],
-            'berat_gram' => ['nullable', 'integer', 'min:0'],
-            'deskripsi' => ['nullable', 'string'],
-            'spesifikasi' => ['nullable', 'string'],
-            'is_active' => ['required', 'boolean'],
-            'is_sewa' => ['nullable', 'boolean'],
-            'harga_sewa_per_hari' => ['nullable', 'integer', 'min:0'],
-            'stok_sewa' => ['nullable', 'integer', 'min:0'],
-            'images' => ['nullable', 'array'],
-            'images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        $validated = $this->validasiProduk($request, [
             'delete_images' => ['nullable', 'array'],
             'delete_images.*' => ['integer'],
         ]);
@@ -260,6 +231,55 @@ class ProdukController extends Controller
         return redirect()
             ->route('admin.produk.index')
             ->with('success', 'Produk berhasil dihapus.');
+    }
+
+    /**
+     * @param  array<string, list<mixed>>  $aturanTambahan
+     * @return array<string, mixed>
+     */
+    private function validasiProduk(Request $request, array $aturanTambahan = []): array
+    {
+        return $request->validate([
+            'nama_produk' => ['required', 'string', 'max:255'],
+            'kategori' => ['required', 'string', Rule::in(array_keys(Product::KATEGORI_SEPEDA + Product::KATEGORI_AKSESORI))],
+            'merek' => ['nullable', 'string', 'max:100'],
+            'harga' => ['required', 'integer', 'min:0'],
+            'stok' => ['required', 'integer', 'min:0'],
+            'berat_gram' => ['nullable', 'integer', 'min:0'],
+            'deskripsi' => ['nullable', 'string'],
+            'spesifikasi' => ['nullable', 'string'],
+            'is_active' => ['required', 'boolean'],
+            'is_sewa' => ['nullable', 'boolean'],
+            'harga_sewa_per_hari' => ['nullable', 'integer', 'min:0'],
+            'stok_sewa' => ['nullable', 'integer', 'min:0'],
+            'images' => ['nullable', 'array'],
+            'images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            ...$aturanTambahan,
+        ], [
+            'required' => ':attribute wajib diisi.',
+            'integer' => ':attribute harus berupa angka bulat tanpa titik atau koma.',
+            'min' => ':attribute tidak boleh kurang dari :min.',
+            'max' => ':attribute paling banyak :max karakter.',
+            'in' => ':attribute yang dipilih tidak tersedia.',
+            'boolean' => ':attribute tidak dikenal.',
+            'image' => ':attribute harus berupa gambar.',
+            'mimes' => ':attribute harus berformat JPG, PNG, atau WEBP.',
+            'images.*.max' => ':attribute paling besar 2 MB.',
+            'uploaded' => ':attribute gagal diunggah. Pastikan ukurannya paling besar 2 MB.',
+        ], [
+            'nama_produk' => 'Nama produk',
+            'kategori' => 'Kategori',
+            'merek' => 'Merek',
+            'harga' => 'Harga jual',
+            'stok' => 'Stok jual',
+            'berat_gram' => 'Berat',
+            'deskripsi' => 'Deskripsi',
+            'spesifikasi' => 'Spesifikasi',
+            'is_active' => 'Status katalog',
+            'harga_sewa_per_hari' => 'Harga sewa per hari',
+            'stok_sewa' => 'Jumlah unit sewa',
+            'images.*' => 'Foto produk',
+        ]);
     }
 
     private function normalizeProductPayload(Request $request, array $validated): array

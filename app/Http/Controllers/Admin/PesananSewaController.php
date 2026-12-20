@@ -59,7 +59,7 @@ class PesananSewaController extends Controller
             'jadwal_sewa' => $rental->jadwal(),
             'total' => $rental->total_harga,
             'status_sewa' => Rental::LABEL_STATUS[$rental->status_sewa],
-            'catatan_admin' => (string) session('sewa_catatan_'.$rental->kode_sewa, ''),
+            'catatan_admin' => (string) $rental->catatan_admin,
         ];
 
         $waNumber = preg_replace('/\D+/', '', $sewa['no_whatsapp']);
@@ -98,8 +98,9 @@ class PesananSewaController extends Controller
         ]);
 
         $statusBaru = array_search($validated['status_sewa'], Rental::LABEL_STATUS, true);
+        $catatanAdmin = $validated['catatan_admin'] ?? null;
 
-        $rental = DB::transaction(function () use ($kode, $statusBaru): ?Rental {
+        $rental = DB::transaction(function () use ($kode, $statusBaru, $catatanAdmin): ?Rental {
             $rental = Rental::query()->where('kode_sewa', $kode)->lockForUpdate()->firstOrFail();
             $product = $rental->product()->lockForUpdate()->firstOrFail();
 
@@ -116,7 +117,7 @@ class PesananSewaController extends Controller
                 $product->decrement('stok_sewa');
             }
 
-            $rental->update(['status_sewa' => $statusBaru]);
+            $rental->update(['status_sewa' => $statusBaru, 'catatan_admin' => $catatanAdmin]);
 
             return $rental;
         });
@@ -125,10 +126,8 @@ class PesananSewaController extends Controller
             return back()->with('error', 'Status tidak diubah karena semua unit sepeda ini sedang disewa orang lain.');
         }
 
-        session(['sewa_catatan_'.$rental->kode_sewa => trim((string) ($validated['catatan_admin'] ?? ''))]);
-
         return redirect()
             ->route('admin.pesanan-sewa.show', ['kode' => $rental->kode_sewa])
-            ->with('success', 'Status sewa dan catatan admin berhasil disimpan.');
+            ->with('success', "Status sewa {$rental->kode_sewa} berhasil disimpan.");
     }
 }
