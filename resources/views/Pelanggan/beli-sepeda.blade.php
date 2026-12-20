@@ -127,6 +127,8 @@
             Reset Filter
           </button>
         </div>
+
+        @include('partials.halaman-katalog', ['kartu' => '#bike-grid .bike-card'])
       </section>
     </div>
   </div>
@@ -151,13 +153,14 @@
         const matchMax = isNaN(maxVal) || price <= maxVal;
 
         const visible = matchCat && matchBrand && matchMin && matchMax;
-        card.classList.toggle('hidden', !visible);
+        card.toggleAttribute('data-tersaring', !visible);
         if (visible) visibleCount++;
       });
 
       document.getElementById('filter-count').innerHTML = 'Menampilkan <span class="font-semibold text-charcoal">' + visibleCount + '</span> sepeda';
       document.getElementById('filter-empty').classList.toggle('hidden', visibleCount > 0);
       document.getElementById('bike-grid').classList.toggle('hidden', visibleCount === 0);
+      tampilkanHalaman(1);
     }
 
     function resetBikeFilters() {
@@ -177,6 +180,7 @@
         return parseInt(a.dataset.order, 10) - parseInt(b.dataset.order, 10);
       });
       cards.forEach(card => grid.appendChild(card));
+      tampilkanHalaman(1);
     });
   </script>
 @endsection
