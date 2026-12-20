@@ -93,14 +93,15 @@
         $statusLabel = match ($statusAktif) {
             'menunggu_bayar' => ($hasil->status_pembayaran ?? '') === 'lunas' ? 'Menunggu Konfirmasi' : $statusPembayaranLabel,
             'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
-            'menunggu' => 'Menunggu',
+            'menunggu' => 'Antrean Masuk',
             'siap_diambil' => 'Dikonfirmasi · Siap Diambil',
             'sedang_disewa' => 'Sedang Disewa',
             'diproses' => 'Sedang Diproses',
-            'dikonfirmasi' => 'Dicek Mekanik',
+            'dikonfirmasi' => 'Cek Mekanik',
             'dikerjakan' => 'Sedang Dikerjakan',
             'dikirim' => 'Dalam Pengiriman',
-            'selesai', 'selesai_servis' => 'Selesai',
+            'selesai' => 'Selesai',
+            'selesai_servis' => 'Siap Diambil',
             'sudah_diambil' => 'Selesai · Sudah Diambil',
             'dibatalkan', 'ditolak' => 'Dibatalkan',
             default => ucfirst(str_replace('_', ' ', $statusAktif ?: 'Status belum tersedia')),
@@ -129,7 +130,7 @@
               @elseif (($tipe ?? '') === 'order')
                 Status Pesanan Anda
               @else
-                Booking Servis — {{ $hasil->nama_pelanggan ?? $hasil->user?->name ?? 'Pelanggan' }}
+                {{ $hasil->jenis_sepeda }} — {{ $hasil->nama_pelanggan ?? $hasil->user?->name ?? 'Pelanggan' }}
               @endif
             </h2>
           </div>
@@ -143,6 +144,11 @@
             <div class="shrink-0 sm:text-right">
               <p class="font-label text-label-sm text-text-secondary">Total Pesanan</p>
               <p class="font-headline text-headline-md text-primary-orange">Rp {{ number_format((int) ($hasil->total_harga ?? 0), 0, ',', '.') }}</p>
+            </div>
+          @elseif (($tipe ?? '') === 'service')
+            <div class="shrink-0 sm:text-right">
+              <p class="font-label text-label-sm text-text-secondary">Estimasi Selesai</p>
+              <p class="font-title text-title-md text-primary-orange">{{ $hasil->estimasi_selesai ? \Illuminate\Support\Carbon::parse($hasil->estimasi_selesai)->translatedFormat('j M Y') : 'Belum ditentukan' }}</p>
             </div>
           @endif
         </div>
@@ -169,23 +175,7 @@
               @endif
             </div>
           @else
-            <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              @foreach ($tahapanSewa as $index => $tahap)
-                @php
-                  $tahapSelesai = $indeksSewa !== false && $index < $indeksSewa;
-                  $tahapAktif = $index === $indeksSewa;
-                  $tahapClass = $tahapAktif
-                      ? 'border-2 border-primary-orange bg-amber-highlight'
-                      : ($tahapSelesai
-                          ? 'border border-border-orange-subtle bg-light-orange-tint'
-                          : 'border border-outline-subtle bg-surface-warm opacity-70');
-                @endphp
-                <div class="flex min-h-20 flex-col gap-1 rounded-lg p-3 {{ $tahapClass }}">
-                  <p class="font-label text-label-md text-charcoal">{{ $tahap['title'] }}</p>
-                  <p class="font-body text-label-sm {{ $tahapAktif ? 'text-primary-orange' : 'text-text-secondary' }}">{{ $tahap['description'] }}</p>
-                </div>
-              @endforeach
-            </div>
+            @include('partials.tahapan-status', ['tahapan' => $tahapanSewa, 'indeksAktif' => $indeksSewa])
           @endif
 
           <div class="mt-5 flex flex-col gap-4 border-t border-border-orange-subtle pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -231,36 +221,64 @@
             </div>
           </dl>
         @elseif (($tipe ?? '') === 'service')
-          <dl class="mt-5 grid gap-4 rounded-lg border border-border-orange-subtle bg-surface-warm p-4 sm:grid-cols-2">
+          @php
+            $tanggalAntar = \Illuminate\Support\Carbon::parse($hasil->tanggal_booking);
+            $indeksServis = match ($statusAktif) {
+                'menunggu' => 0,
+                'dikonfirmasi' => 1,
+                'dikerjakan' => 2,
+                'selesai_servis', 'sudah_diambil' => 3,
+                default => false,
+            };
+            $tahapanServis = [
+                ['title' => '1. Antrean Masuk', 'description' => 'Antar ' . $tanggalAntar->translatedFormat('j M')],
+                ['title' => '2. Cek Mekanik', 'description' => 'Pemeriksaan sepeda'],
+                ['title' => '3. Dikerjakan', 'description' => 'Perbaikan di bengkel'],
+                ['title' => '4. Siap Diambil', 'description' => match ($statusAktif) {
+                    'selesai_servis' => 'Silakan ambil di toko',
+                    'sudah_diambil' => 'Sudah diambil',
+                    default => 'Menunggu selesai',
+                }],
+            ];
+            $pesanWa = urlencode("Halo Karunia Bike, saya ingin menanyakan servis dengan kode {$kodeHasil}.");
+          @endphp
+
+          @if ($statusDibatalkan)
+            <div class="mt-5 rounded-lg border border-status-dibatalkan/25 bg-status-dibatalkan/5 p-4 font-body text-body-md text-charcoal">
+              Servis ini dibatalkan. Hubungi Karunia Bike jika Anda membutuhkan informasi lebih lanjut.
+            </div>
+          @else
+            @include('partials.tahapan-status', ['tahapan' => $tahapanServis, 'indeksAktif' => $indeksServis])
+          @endif
+
+          <dl class="mt-5 grid gap-4 rounded-lg border border-border-orange-subtle bg-surface-warm p-4 sm:grid-cols-[2fr_1fr]">
             <div>
-              <dt class="font-label text-label-sm text-text-secondary">Jenis Sepeda</dt>
-              <dd class="font-label text-label-md text-charcoal">{{ $hasil->jenis_sepeda ?? '-' }}</dd>
+              <dt class="font-label text-label-sm text-text-secondary">Keluhan Pelanggan</dt>
+              <dd class="font-body text-body-md text-charcoal">{{ $hasil->keluhan }}</dd>
+            </div>
+            <div class="sm:text-right">
+              <dt class="font-label text-label-sm text-text-secondary">Tanggal Antar</dt>
+              <dd class="font-label text-label-md text-charcoal">{{ $tanggalAntar->translatedFormat('j M Y') }}</dd>
             </div>
             <div>
-              <dt class="font-label text-label-sm text-text-secondary">Tanggal Booking</dt>
-              <dd class="font-label text-label-md text-charcoal">{{ $hasil->tanggal_booking ? \Illuminate\Support\Carbon::parse($hasil->tanggal_booking)->locale('id')->translatedFormat('d M Y') : '-' }}</dd>
-            </div>
-            <div class="sm:col-span-2">
-              <dt class="font-label text-label-sm text-text-secondary">Keluhan</dt>
-              <dd class="font-body text-body-md text-charcoal">{{ $hasil->keluhan ?? '-' }}</dd>
-            </div>
-            <div>
-              <dt class="font-label text-label-sm text-text-secondary">Pembayaran</dt>
-              <dd class="font-label text-label-md text-charcoal">{{ $statusPembayaranLabel }}</dd>
-            </div>
-            <div>
-              <dt class="font-label text-label-sm text-text-secondary">Estimasi Biaya</dt>
-              <dd class="font-label text-label-md text-charcoal">{{ $hasil->estimasi_biaya > 0 ? 'Rp '.number_format($hasil->estimasi_biaya, 0, ',', '.') : 'Belum ditentukan' }}</dd>
-            </div>
-            <div class="sm:col-span-2">
-              <dt class="font-label text-label-sm text-text-secondary">Estimasi Selesai</dt>
-              <dd class="font-label text-label-md text-charcoal">{{ $hasil->estimasi_selesai ? \Illuminate\Support\Carbon::parse($hasil->estimasi_selesai)->locale('id')->translatedFormat('d M Y') : 'Belum ditentukan' }}</dd>
-            </div>
-            <div class="sm:col-span-2">
               <dt class="font-label text-label-sm text-text-secondary">Catatan Mekanik</dt>
               <dd class="whitespace-pre-line font-body text-body-md text-charcoal">{{ $hasil->catatan_mekanik ?: 'Belum ada catatan' }}</dd>
             </div>
+            <div class="sm:text-right">
+              <dt class="font-label text-label-sm text-text-secondary">Biaya Servis</dt>
+              <dd class="font-label text-label-md text-charcoal">{{ $hasil->estimasi_biaya > 0 ? 'Rp '.number_format($hasil->estimasi_biaya, 0, ',', '.').' · '.$statusPembayaranLabel : 'Belum ditentukan' }}</dd>
+            </div>
           </dl>
+
+          <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="max-w-xl font-body text-body-md text-text-secondary">
+              Biaya servis dibicarakan dan dibayar langsung via WhatsApp atau di bengkel setelah pengerjaan selesai.
+            </p>
+            <a href="https://wa.me/{{ $toko->nomorWaLink() }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-primary-orange px-5 py-3 font-label text-label-md text-white transition-colors hover:bg-dark-orange">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">chat</span>
+              Tanya via WhatsApp
+            </a>
+          </div>
         @endif
       </section>
     @endif

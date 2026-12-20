@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ServiceBookingTest extends TestCase
@@ -43,8 +45,7 @@ class ServiceBookingTest extends TestCase
             'no_wa' => '+62 812 3456 7890',
         ])
             ->assertOk()
-            ->assertSee('Booking Servis — Alinda')
-            ->assertSee('Polygon Xtrada 7');
+            ->assertSee('Polygon Xtrada 7 — Alinda');
     }
 
     public function test_signed_in_booking_belongs_to_the_customer(): void
@@ -85,13 +86,48 @@ class ServiceBookingTest extends TestCase
 
         $this->post(route('cek-status.search'), $pencarian)
             ->assertOk()
-            ->assertSeeInOrder(['16 Des 2026', 'Rp 85.000', 'Estimasi Selesai', '18 Des 2026', 'Catatan Mekanik', 'Kampas rem diganti']);
+            ->assertSeeInOrder(['Estimasi Selesai', '18 Des 2026', 'Tanggal Antar', '16 Des 2026', 'Catatan Mekanik', 'Kampas rem diganti', 'Biaya Servis', 'Rp 85.000']);
 
         $service->update(['estimasi_biaya' => 0, 'estimasi_selesai' => null, 'catatan_mekanik' => null]);
 
         $this->post(route('cek-status.search'), $pencarian)
             ->assertOk()
-            ->assertSeeInOrder(['Estimasi Biaya', 'Belum ditentukan', 'Estimasi Selesai', 'Belum ditentukan', 'Belum ada catatan']);
+            ->assertSeeInOrder(['Estimasi Selesai', 'Belum ditentukan', 'Belum ada catatan', 'Biaya Servis', 'Belum ditentukan']);
+    }
+
+    /**
+     * @return array<string, array{string, string, string}>
+     */
+    public static function serviceStages(): array
+    {
+        return [
+            'antrean masuk' => ['menunggu', 'Estimasi Selesai', '1. Antrean Masuk'],
+            'cek mekanik' => ['dikonfirmasi', '1. Antrean Masuk', '2. Cek Mekanik'],
+            'dikerjakan' => ['dikerjakan', '2. Cek Mekanik', '3. Dikerjakan'],
+            'siap diambil' => ['selesai_servis', '3. Dikerjakan', '4. Siap Diambil'],
+            'sudah diambil' => ['sudah_diambil', '3. Dikerjakan', '4. Siap Diambil'],
+        ];
+    }
+
+    #[DataProvider('serviceStages')]
+    public function test_customer_sees_the_current_service_stage(string $status, string $before, string $current): void
+    {
+        $this->createTrackedService($status)
+            ->assertSeeInOrder([$before, 'aria-current="step"', $current], false);
+    }
+
+    public function test_cancelled_service_shows_a_notice_instead_of_the_stages(): void
+    {
+        $this->createTrackedService('dibatalkan')
+            ->assertSee('Servis ini dibatalkan.')
+            ->assertDontSee('3. Dikerjakan');
+    }
+
+    private function createTrackedService(string $status): TestResponse
+    {
+        $service = Service::query()->create([...$this->bookingData(), 'kode_servis' => 'SV-TAHAP', 'status_servis' => $status]);
+
+        return $this->post(route('cek-status.search'), ['kode' => 'SV-TAHAP', 'no_wa' => $service->no_wa])->assertOk();
     }
 
     /**
