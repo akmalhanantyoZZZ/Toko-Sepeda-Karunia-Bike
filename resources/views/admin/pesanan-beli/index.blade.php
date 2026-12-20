@@ -27,6 +27,8 @@
   <form class="admin-product-filters" action="{{ route('admin.pesanan-beli.index') }}" method="GET" role="search">
     <label class="admin-visually-hidden" for="cari-pesanan">Cari kode atau nama pelanggan</label>
     <input class="admin-search" id="cari-pesanan" type="search" name="q" value="{{ $search }}" placeholder="Cari kode atau pelanggan...">
+    <label class="admin-visually-hidden" for="tanggal-pesanan">Pilih tanggal pesanan</label>
+    <input class="admin-search" id="tanggal-pesanan" style="width:170px" type="date" name="tanggal" value="{{ $tanggalFilter }}" onchange="this.form.submit()">
     <label class="admin-visually-hidden" for="status-pesanan">Pilih status</label>
     <span class="admin-category-wrap">
       <select class="admin-category" id="status-pesanan" style="width:220px" name="status" onchange="this.form.submit()">
@@ -46,9 +48,9 @@
         <tr>
           <th scope="col">Kode</th>
           <th scope="col">Pelanggan</th>
+          <th scope="col">No. WA</th>
           <th scope="col">Barang</th>
           <th scope="col">Total</th>
-          <th scope="col">Pembayaran</th>
           <th scope="col">Status</th>
           <th scope="col">Tanggal</th>
           <th scope="col">Aksi</th>
@@ -58,23 +60,24 @@
         @forelse ($pesanan as $item)
           <tr>
             <td class="payment-code">{{ $item->kode_order }}</td>
-            <td>{{ $item->user->name }}</td>
+            <td style="white-space:normal">{{ $item->user->name }}</td>
+            <td>{{ $item->no_wa }}</td>
             <td style="min-width:140px;white-space:normal">{{ $item->items->map(fn ($barang) => $barang->product->nama_produk.' (x'.$barang->qty.')')->implode(', ') ?: '-' }}</td>
-            <td class="admin-product-price">Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>
-            <td>
+            <td class="admin-product-price">
+              <div>Rp {{ number_format($item->total_harga, 0, ',', '.') }}</div>
               <span class="payment-status payment-status--{{ $item->status_pembayaran }}">{{ ['lunas' => 'Lunas', 'menunggu' => 'Belum Bayar', 'kedaluwarsa' => 'Kedaluwarsa'][$item->status_pembayaran] }}</span>
             </td>
             <td>
               <span class="payment-status payment-status--{{ $warnaStatus[$item->status_pesanan] ?? 'menunggu' }}">{{ $labelStatus[$item->status_pesanan] }}</span>
             </td>
-            <td class="payment-time">{{ $item->created_at->locale('id')->translatedFormat('j M Y H:i') }}</td>
+            <td class="payment-time">{{ $item->created_at->locale('id')->translatedFormat('j M Y') }}<br>{{ $item->created_at->format('H:i') }}</td>
             <td>
               <a class="payment-action payment-action--confirm" style="text-decoration:none" href="{{ route('admin.pesanan-beli.show', ['kode' => $item->kode_order]) }}" aria-label="Kelola {{ $item->kode_order }}">Kelola</a>
             </td>
           </tr>
         @empty
           <tr>
-            <td class="payment-empty" colspan="8">{{ $search !== '' || $statusFilter !== '' ? 'Tidak ada pesanan beli yang cocok.' : 'Belum ada pesanan beli.' }}</td>
+            <td class="payment-empty" colspan="8">{{ $search !== '' || $statusFilter !== '' || $tanggalFilter !== '' ? 'Tidak ada pesanan beli yang cocok.' : 'Belum ada pesanan beli.' }}</td>
           </tr>
         @endforelse
       </tbody>

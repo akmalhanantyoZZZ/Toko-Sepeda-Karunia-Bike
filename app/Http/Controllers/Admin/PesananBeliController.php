@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -29,6 +30,10 @@ class PesananBeliController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
         $statusFilter = (string) $request->query('status', '');
+        $tanggalFilter = (string) $request->query('tanggal', '');
+        if (! Carbon::hasFormat($tanggalFilter, 'Y-m-d')) {
+            $tanggalFilter = '';
+        }
 
         $pesanan = Order::query()
             ->with(['user', 'items.product'])
@@ -39,6 +44,7 @@ class PesananBeliController extends Controller
                 });
             })
             ->when(isset(Order::LABEL_STATUS[$statusFilter]), fn (Builder $query) => $query->where('status_pesanan', $statusFilter))
+            ->when($tanggalFilter !== '', fn (Builder $query) => $query->whereDate('created_at', $tanggalFilter))
             ->latest()
             ->latest('id')
             ->paginate(20)
@@ -48,6 +54,7 @@ class PesananBeliController extends Controller
             'pesanan' => $pesanan,
             'search' => $search,
             'statusFilter' => $statusFilter,
+            'tanggalFilter' => $tanggalFilter,
             'labelStatus' => Order::LABEL_STATUS,
         ]);
     }

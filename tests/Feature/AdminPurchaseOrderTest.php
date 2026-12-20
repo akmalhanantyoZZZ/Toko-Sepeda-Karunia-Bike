@@ -40,6 +40,21 @@ class AdminPurchaseOrderTest extends TestCase
             ->assertDontSee('BL-ASLI1');
     }
 
+    public function test_order_list_can_be_filtered_by_date_and_shows_the_whatsapp_number(): void
+    {
+        $this->createOrder('BL-ASLI1', 'Budi Santoso', ['created_at' => '2026-12-19 23:30:00']);
+        $this->createOrder('BL-ASLI2', 'Siti Rahma', ['created_at' => '2026-12-20 08:00:00', 'no_wa' => '085711112222']);
+
+        $this->actingAs($this->createUser('Owner Toko', 'admin'))
+            ->get(route('admin.pesanan-beli.index', ['tanggal' => '2026-12-20']))
+            ->assertSeeInOrder(['No. WA', 'BL-ASLI2', '085711112222'])
+            ->assertDontSee('BL-ASLI1');
+
+        $this->get(route('admin.pesanan-beli.index', ['tanggal' => 'ngawur']))
+            ->assertOk()
+            ->assertSee(['BL-ASLI1', 'BL-ASLI2']);
+    }
+
     public function test_order_list_says_so_when_empty(): void
     {
         $this->actingAs($this->createUser('Owner Toko', 'admin'))
