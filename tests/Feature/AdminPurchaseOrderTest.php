@@ -89,6 +89,18 @@ class AdminPurchaseOrderTest extends TestCase
             ->assertSeeInOrder(['value="Selesai"', 'selected'], false);
     }
 
+    public function test_customer_sees_the_tracking_number_once_it_is_filled_in(): void
+    {
+        $order = $this->createOrder('BL-ASLI1', 'Budi Santoso');
+        $pencarian = ['kode' => 'BL-ASLI1', 'no_wa' => $order->no_wa];
+
+        $this->post(route('cek-status.search'), $pencarian)->assertOk()->assertDontSee('Nomor Resi');
+
+        $order->update(['nomor_resi' => 'KURIR-PWT-012']);
+
+        $this->post(route('cek-status.search'), $pencarian)->assertSeeInOrder(['Nomor Resi', 'KURIR-PWT-012']);
+    }
+
     public function test_unknown_order_status_is_rejected(): void
     {
         $order = $this->createOrder('BL-ASLI1', 'Budi Santoso');

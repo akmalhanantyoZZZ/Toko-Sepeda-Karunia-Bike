@@ -219,6 +219,12 @@
               <dt class="font-label text-label-sm text-text-secondary">Status Pesanan</dt>
               <dd class="font-label text-label-md text-charcoal">{{ $labelPesanan[$statusAktif] ?? $statusLabel }}</dd>
             </div>
+            @if ($hasil->nomor_resi)
+              <div>
+                <dt class="font-label text-label-sm text-text-secondary">Nomor Resi / Kurir Toko</dt>
+                <dd class="font-mono text-body-md font-semibold text-charcoal">{{ $hasil->nomor_resi }}</dd>
+              </div>
+            @endif
           </dl>
         @elseif (($tipe ?? '') === 'service')
           @php
