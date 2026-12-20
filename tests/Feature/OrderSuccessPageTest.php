@@ -24,6 +24,22 @@ class OrderSuccessPageTest extends TestCase
             ->assertSee('11:44 WIB');
     }
 
+    public function test_total_is_only_called_paid_after_the_payment_is_confirmed(): void
+    {
+        $order = $this->createOrder();
+        $this->actingAs($order->user);
+
+        $this->get(route('checkout.berhasil', $order->kode_order))
+            ->assertSee('Total yang Harus Dibayar')
+            ->assertDontSee('Total Dibayar');
+
+        $order->update(['status_pembayaran' => 'lunas']);
+
+        $this->get(route('checkout.berhasil', $order->kode_order))
+            ->assertSee('Total Dibayar')
+            ->assertDontSee('Total yang Harus Dibayar');
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */

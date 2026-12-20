@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembayaran Berhasil — Karunia Bike Purwokerto</title>
+  <title>Pesanan Berhasil — Karunia Bike Purwokerto</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
 globalThis.tailwind = globalThis.tailwind || {};
@@ -151,7 +151,7 @@ globalThis.tailwind.config = {
           <span class="font-semibold text-charcoal text-right">{{ $labelKurir }}</span>
         </div>
         <div class="flex justify-between items-center pt-3 border-t border-border-orange-subtle">
-          <span class="font-title text-title-lg text-charcoal">Total Dibayar</span>
+          <span class="font-title text-title-lg text-charcoal">{{ $order->status_pembayaran === 'lunas' ? 'Total Dibayar' : 'Total yang Harus Dibayar' }}</span>
           <span class="font-headline text-headline-lg text-primary-orange tabular-nums">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</span>
         </div>
       </div>
