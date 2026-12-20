@@ -78,6 +78,16 @@ class AdminServiceStatusTest extends TestCase
             ->assertDontSee('SV-WAIT1');
     }
 
+    public function test_service_list_is_empty_without_sample_rows(): void
+    {
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.servis.index'))
+            ->assertOk()
+            ->assertSee('Belum ada data antrean servis')
+            ->assertDontSee('SV-0007')
+            ->assertDontSee('Bagus Setiawan');
+    }
+
     public function test_updating_a_service_by_code_saves_it_and_returns_404_for_an_unknown_code(): void
     {
         $service = $this->createService(['kode_servis' => 'SV-KODE1']);
