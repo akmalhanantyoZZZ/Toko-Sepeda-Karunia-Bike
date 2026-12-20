@@ -69,26 +69,6 @@
         $displayEmail = $adminUser?->email ?? 'admin@karuniabike.id';
         $search = $search ?? request('q', '');
 
-        $kpis = $kpis ?? [
-            'pesanan_baru' => 18,
-            'pesanan_hari_ini' => 4,
-            'sewa_menunggu' => 4,
-            'servis_berjalan' => 12,
-            'servis_perlu_tindakan' => 3,
-            'pendapatan' => 48650000,
-            'pertumbuhan_pendapatan' => '+14% vs bulan lalu',
-        ];
-
-        $chartLabels = $chartLabels ?? ['1 Des', '5 Des', '10 Des', '15 Des', '20 Des', '25 Des', '30 Des'];
-        $chartValues = $chartValues ?? [18000000, 24500000, 21000000, 34000000, 31500000, 42500000, 48650000];
-
-        $layananStats = $layananStats ?? [
-            ['label' => 'Beli Sepeda', 'count' => 24, 'max' => 40],
-            ['label' => 'Beli Aksesori', 'count' => 38, 'max' => 40],
-            ['label' => 'Sewa Sepeda', 'count' => 19, 'max' => 40],
-            ['label' => 'Servis Sepeda', 'count' => 27, 'max' => 40],
-        ];
-
         $pesananTerbaru = $pesananTerbaru ?? collect([
             (object) ['kode' => 'BL-0021', 'pelanggan' => 'Rizky Pratama', 'total' => 7250000, 'status' => 'Diproses', 'type' => 'proses'],
             (object) ['kode' => 'BL-0020', 'pelanggan' => 'Siti Rahmawati', 'total' => 5450000, 'status' => 'Selesai', 'type' => 'selesai'],
@@ -311,14 +291,14 @@
 
                     <div class="admin-card p-5 flex flex-col justify-between min-h-[132px]">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold text-[var(--text-muted)]">Pendapatan</span>
+                            <span class="text-xs font-semibold text-[var(--text-muted)]">Pendapatan Bulan Ini</span>
                             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                                 <span class="material-symbols-outlined text-[18px]">payments</span>
                             </div>
                         </div>
                         <p class="text-2xl font-extrabold text-[var(--text-primary)] tabular-nums mt-2">Rp {{ number_format($kpis['pendapatan'], 0, ',', '.') }}</p>
                         <div class="mt-2">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold {{ $kpis['pendapatan_turun'] ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700' }}">
                                 {{ $kpis['pertumbuhan_pendapatan'] }}
                             </span>
                         </div>
@@ -328,7 +308,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                     <section class="lg:col-span-7 admin-card p-6 flex flex-col justify-between">
                         <div class="flex items-center justify-between gap-3 mb-4">
-                            <h2 class="text-sm font-bold text-[var(--text-primary)]">Tren Pendapatan (Desember 2026)</h2>
+                            <h2 class="text-sm font-bold text-[var(--text-primary)]">Pendapatan Terkumpul ({{ $bulanGrafik }})</h2>
                             <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[var(--bg-warm-subtle)] text-[var(--accent-terracotta)]">Bulan Ini</span>
                         </div>
 
@@ -341,10 +321,9 @@
                         <h2 class="text-sm font-bold text-[var(--text-primary)] mb-4">Pesanan per Layanan</h2>
 
                         <div class="space-y-4">
+                            @php $layananTerbanyak = max(1, ...array_column($layananStats, 'count')); @endphp
                             @foreach ($layananStats as $item)
-                                @php
-                                    $widthPct = min(100, max(10, (int) round(($item['count'] / max(1, $item['max'])) * 100)));
-                                @endphp
+                                @php $widthPct = (int) round($item['count'] / $layananTerbanyak * 100); @endphp
                                 <div>
                                     <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
                                         <span class="text-[var(--text-primary)]">{{ $item['label'] }}</span>

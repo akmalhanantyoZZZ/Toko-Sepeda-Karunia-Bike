@@ -3,73 +3,70 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\Rental;
+use App\Models\Service;
+use Carbon\CarbonPeriod;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
+    /**
+     * @var list<string>
+     */
+    private const KATEGORI_SEPEDA = ['mtb', 'road_bike', 'folding_bike', 'sepeda_tidak_utuh'];
+
+    /**
+     * @var list<string>
+     */
+    private const KATEGORI_AKSESORI = ['aksesoris', 'helm', 'lampu', 'sparepart'];
+
     public function index(Request $request)
     {
         $search = trim((string) $request->query('q', ''));
         $now = Carbon::now();
 
-        $pesananBaru = 18;
-        $pesananHariIni = 4;
-        if (Schema::hasTable('orders')) {
-            $pesananBaru = DB::table('orders')->count();
-            if (Schema::hasColumn('orders', 'created_at')) {
-                $pesananHariIni = DB::table('orders')
-                    ->whereDate('created_at', $now->toDateString())
-                    ->count();
-            }
-        }
+        $servisBerjalan = Service::query()->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses'])->count();
 
-        $sewaMenunggu = 4;
-        if (Schema::hasTable('rentals')) {
-            $sewaMenunggu = Schema::hasColumn('rentals', 'status_sewa')
-                ? DB::table('rentals')->whereIn('status_sewa', ['menunggu_bayar', 'menunggu'])->count()
-                : DB::table('rentals')->count();
-        }
-
-        $servisBerjalan = 12;
-        $servisPerluTindakanCount = 3;
-        if (Schema::hasTable('services')) {
-            $servisBerjalan = Schema::hasColumn('services', 'status_servis')
-                ? DB::table('services')->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses'])->count()
-                : DB::table('services')->count();
-            $servisPerluTindakanCount = Schema::hasColumn('services', 'status_servis')
-                ? DB::table('services')->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses'])->count()
-                : min(3, $servisBerjalan);
-        }
-
-        $pendapatan = 48650000;
-        if (Schema::hasTable('orders') && Schema::hasColumn('orders', 'total_harga')) {
-            $totalOrders = (int) DB::table('orders')->sum('total_harga');
-            if ($totalOrders > 0) {
-                $pendapatan = $totalOrders;
-            }
-        }
+        $pendapatanHarian = $this->pendapatanHarian($now->copy()->subMonthNoOverflow()->startOfMonth());
+        $awalBulan = $now->copy()->startOfMonth()->toDateString();
+        $pendapatanBulanIni = (int) $pendapatanHarian->filter(fn (int $jumlah, string $tanggal): bool => $tanggal >= $awalBulan)->sum();
+        $pendapatanBulanLalu = (int) $pendapatanHarian->sum() - $pendapatanBulanIni;
 
         $kpis = [
-            'pesanan_baru' => $pesananBaru,
-            'pesanan_hari_ini' => $pesananHariIni,
-            'sewa_menunggu' => $sewaMenunggu,
+            'pesanan_baru' => Order::query()->where('status_pesanan', 'menunggu_konfirmasi')->count(),
+            'pesanan_hari_ini' => Order::query()->where('status_pesanan', 'menunggu_konfirmasi')->whereDate('created_at', $now->toDateString())->count(),
+            'sewa_menunggu' => Rental::query()->where('status_sewa', 'menunggu_bayar')->count(),
             'servis_berjalan' => $servisBerjalan,
-            'servis_perlu_tindakan' => $servisPerluTindakanCount,
-            'pendapatan' => $pendapatan,
-            'pertumbuhan_pendapatan' => '+14% vs bulan lalu',
+            'servis_perlu_tindakan' => $servisBerjalan,
+            'pendapatan' => $pendapatanBulanIni,
+            'pertumbuhan_pendapatan' => $pendapatanBulanLalu > 0
+                ? sprintf('%+d%% vs bulan lalu', round(($pendapatanBulanIni - $pendapatanBulanLalu) / $pendapatanBulanLalu * 100))
+                : 'Belum ada data bulan lalu',
+            'pendapatan_turun' => $pendapatanBulanIni < $pendapatanBulanLalu,
         ];
 
-        $chartLabels = ['1 Des', '5 Des', '10 Des', '15 Des', '20 Des', '25 Des', '30 Des'];
-        $chartValues = [18000000, 24500000, 21000000, 34000000, 31500000, 42500000, $pendapatan];
+        $chartLabels = [];
+        $chartValues = [];
+        $terkumpul = 0;
+        foreach (CarbonPeriod::create($awalBulan, $now->toDateString()) as $tanggal) {
+            $terkumpul += $pendapatanHarian->get($tanggal->toDateString(), 0);
+            $chartLabels[] = $tanggal->locale('id')->translatedFormat('j M');
+            $chartValues[] = $terkumpul;
+        }
+        $bulanGrafik = $now->copy()->locale('id')->translatedFormat('F Y');
 
         $layananStats = [
-            ['label' => 'Beli Sepeda', 'count' => 24, 'max' => 40],
-            ['label' => 'Beli Aksesori', 'count' => 38, 'max' => 40],
-            ['label' => 'Sewa Sepeda', 'count' => 19, 'max' => 40],
-            ['label' => 'Servis Sepeda', 'count' => 27, 'max' => 40],
+            ['label' => 'Beli Sepeda', 'count' => $this->jumlahPesanan(self::KATEGORI_SEPEDA)],
+            ['label' => 'Beli Aksesori', 'count' => $this->jumlahPesanan(self::KATEGORI_AKSESORI)],
+            ['label' => 'Sewa Sepeda', 'count' => Rental::query()->count()],
+            ['label' => 'Servis Sepeda', 'count' => Service::query()->count()],
         ];
 
         $pesananTerbaru = collect([
@@ -238,11 +235,41 @@ class DashboardController extends Controller
             'kpis',
             'chartLabels',
             'chartValues',
+            'bulanGrafik',
             'layananStats',
             'pesananTerbaru',
             'servisTindakan',
             'sewaMenungguKonfirmasi',
             'notifikasiAdmin'
         ));
+    }
+
+    /**
+     * Pembayaran beli dan sewa yang sudah lunas, dijumlahkan per tanggal.
+     *
+     * @return Collection<string, int>
+     */
+    private function pendapatanHarian(Carbon $sejak): Collection
+    {
+        $lunas = fn (string $tabel): Builder => DB::table($tabel)
+            ->where('status_pembayaran', 'lunas')
+            ->selectRaw('total_harga, COALESCE(waktu_bayar, created_at) as waktu');
+
+        return DB::query()
+            ->fromSub($lunas('orders')->unionAll($lunas('rentals')), 'pembayaran')
+            ->where('waktu', '>=', $sejak->toDateTimeString())
+            ->get()
+            ->groupBy(fn (object $baris): string => Carbon::parse($baris->waktu)->toDateString())
+            ->map(fn (Collection $baris): int => (int) $baris->sum('total_harga'));
+    }
+
+    /**
+     * @param  list<string>  $kategori
+     */
+    private function jumlahPesanan(array $kategori): int
+    {
+        return Order::query()
+            ->whereHas('items.product', fn (EloquentBuilder $query) => $query->whereIn('kategori', $kategori))
+            ->count();
     }
 }
