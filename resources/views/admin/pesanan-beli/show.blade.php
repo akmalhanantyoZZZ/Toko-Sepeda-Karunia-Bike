@@ -139,6 +139,12 @@
 
         <div class="flex-1 min-w-0 flex flex-col">
             <main class="flex-1 px-8 py-6 space-y-6">
+                @if (session('error'))
+                    <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800" role="alert">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 @if (session('success'))
                     <div class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
                         {{ session('success') }}

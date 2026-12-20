@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PesananBeliController extends Controller
@@ -91,14 +93,36 @@ class PesananBeliController extends Controller
             'nomor_resi' => ['nullable', 'string', 'max:120'],
         ]);
 
-        $order = Order::query()->where('kode_order', $kode)->firstOrFail();
-        $order->update([
-            'status_pesanan' => array_search($validated['status_pesanan'], Order::LABEL_STATUS, true),
-            'nomor_resi' => $validated['nomor_resi'] ?? null,
-        ]);
+        $statusBaru = array_search($validated['status_pesanan'], Order::LABEL_STATUS, true);
+        $nomorResi = $validated['nomor_resi'] ?? null;
+
+        $tersimpan = DB::transaction(function () use ($kode, $statusBaru, $nomorResi): bool {
+            $order = Order::query()->with('items')->where('kode_order', $kode)->lockForUpdate()->firstOrFail();
+
+            $sudahBatal = $order->status_pesanan === 'dibatalkan';
+            $akanBatal = $statusBaru === 'dibatalkan';
+
+            if ($sudahBatal !== $akanBatal) {
+                $products = Product::query()->whereKey($order->items->pluck('product_id'))->lockForUpdate()->get()->keyBy('id');
+
+                if ($sudahBatal && $order->items->contains(fn (OrderItem $item): bool => $products[$item->product_id]->stok < $item->qty)) {
+                    return false;
+                }
+
+                foreach ($order->items as $item) {
+                    $products[$item->product_id]->increment('stok', $akanBatal ? $item->qty : -$item->qty);
+                }
+            }
+
+            return $order->update(['status_pesanan' => $statusBaru, 'nomor_resi' => $nomorResi]);
+        });
+
+        if (! $tersimpan) {
+            return back()->with('error', 'Status tidak diubah karena stok barangnya sudah tidak cukup untuk mengaktifkan pesanan ini lagi.');
+        }
 
         return redirect()
-            ->route('admin.pesanan-beli.show', ['kode' => $order->kode_order])
+            ->route('admin.pesanan-beli.show', ['kode' => $kode])
             ->with('success', 'Perubahan status pesanan berhasil disimpan.');
     }
 }
