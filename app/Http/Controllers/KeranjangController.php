@@ -271,7 +271,8 @@ class KeranjangController extends Controller
                             $dataUser['no_wa'] = $validated['no_wa'];
                         }
                         if (empty($user->alamat) && $metodePengiriman !== 'ambil_toko') {
-                            $dataUser['alamat'] = $alamatFinal;
+                            // Kota dan kecamatan punya kolom sendiri di checkout, jadi yang diingat cukup alamat jalannya.
+                            $dataUser['alamat'] = $jalan;
                         }
                         if (! empty($dataUser)) {
                             $user->update($dataUser);
