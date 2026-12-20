@@ -41,14 +41,14 @@ class ProdukController extends Controller
         $search = trim((string) $request->query('q', ''));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('nama_produk', 'like', '%' . $search . '%');
+                $q->where('nama_produk', 'like', '%'.$search.'%');
 
                 if (Schema::hasColumn('products', 'merek')) {
-                    $q->orWhere('merek', 'like', '%' . $search . '%');
+                    $q->orWhere('merek', 'like', '%'.$search.'%');
                 }
 
                 if (Schema::hasColumn('products', 'kategori')) {
-                    $q->orWhere('kategori', 'like', '%' . $search . '%');
+                    $q->orWhere('kategori', 'like', '%'.$search.'%');
                 }
             });
         }
@@ -90,7 +90,7 @@ class ProdukController extends Controller
     {
         $validated = $request->validate([
             'nama_produk' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', 'in:' . implode(',', $this->kategoriValid)],
+            'kategori' => ['required', 'string', 'in:'.implode(',', $this->kategoriValid)],
             'merek' => ['nullable', 'string', 'max:100'],
             'harga' => ['required', 'integer', 'min:0'],
             'stok' => ['required', 'integer', 'min:0'],
@@ -117,7 +117,7 @@ class ProdukController extends Controller
 
                 $payload = $this->filterExistingColumns($payload);
 
-                $product = new Product();
+                $product = new Product;
                 $product->forceFill($payload);
                 $product->save();
 
@@ -130,7 +130,7 @@ class ProdukController extends Controller
 
             return back()
                 ->withInput()
-                ->withErrors(['db' => 'Gagal menyimpan produk ke database: ' . $e->getMessage()]);
+                ->withErrors(['db' => 'Gagal menyimpan produk ke database: '.$e->getMessage()]);
         }
 
         return redirect()
@@ -157,7 +157,7 @@ class ProdukController extends Controller
     {
         $validated = $request->validate([
             'nama_produk' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', 'in:' . implode(',', $this->kategoriValid)],
+            'kategori' => ['required', 'string', 'in:'.implode(',', $this->kategoriValid)],
             'merek' => ['nullable', 'string', 'max:100'],
             'harga' => ['required', 'integer', 'min:0'],
             'stok' => ['required', 'integer', 'min:0'],
@@ -191,7 +191,7 @@ class ProdukController extends Controller
                         ->get();
 
                     foreach ($imagesToDelete as $img) {
-                        if (!empty($img->image_path)) {
+                        if (! empty($img->image_path)) {
                             $deletedPaths[] = $img->image_path;
                         }
                         $img->delete();
@@ -199,7 +199,7 @@ class ProdukController extends Controller
                 }
 
                 $hasPrimary = $produk->images()->where('is_primary', true)->exists();
-                $uploadedPaths = $this->storeUploadedImages($request, $produk, !$hasPrimary);
+                $uploadedPaths = $this->storeUploadedImages($request, $produk, ! $hasPrimary);
 
                 $firstImage = $produk->images()
                     ->orderByDesc('is_primary')
@@ -215,7 +215,7 @@ class ProdukController extends Controller
 
             return back()
                 ->withInput()
-                ->withErrors(['db' => 'Gagal memperbarui produk di database: ' . $e->getMessage()]);
+                ->withErrors(['db' => 'Gagal memperbarui produk di database: '.$e->getMessage()]);
         }
 
         foreach ($deletedPaths as $oldPath) {
@@ -230,7 +230,7 @@ class ProdukController extends Controller
     public function toggleStatus(Product $produk): JsonResponse|RedirectResponse
     {
         $produk->forceFill([
-            'is_active' => !$produk->is_active,
+            'is_active' => ! $produk->is_active,
         ])->save();
 
         if (request()->expectsJson() || request()->ajax()) {
@@ -245,16 +245,23 @@ class ProdukController extends Controller
 
     public function destroy(Product $produk): RedirectResponse
     {
+        // Menghapus produk ikut menghapus isi pesanan dan data sewanya, jadi ditolak kalau sudah pernah dipakai.
+        if ($produk->orderItems()->exists() || $produk->rentals()->exists()) {
+            return redirect()
+                ->route('admin.produk.index')
+                ->with('error', "{$produk->nama_produk} tidak bisa dihapus karena sudah pernah dipesan atau disewa. Matikan Status Aktif supaya tidak tampil di katalog.");
+        }
+
         $produk->load('images');
         $pathsToDelete = [];
 
         foreach ($produk->images as $img) {
-            if (!empty($img->image_path)) {
+            if (! empty($img->image_path)) {
                 $pathsToDelete[] = $img->image_path;
             }
         }
 
-        if (!empty($produk->gambar)) {
+        if (! empty($produk->gambar)) {
             $pathsToDelete[] = $produk->gambar;
         }
 
@@ -318,7 +325,7 @@ class ProdukController extends Controller
         $base = $base !== '' ? $base : 'produk';
 
         do {
-            $slug = $base . '-' . Str::lower(Str::random(5));
+            $slug = $base.'-'.Str::lower(Str::random(5));
         } while (Product::where('slug', $slug)->exists());
 
         return $slug;
@@ -329,7 +336,7 @@ class ProdukController extends Controller
      */
     private function storeUploadedImages(Request $request, Product $product, bool $allowFirstAsPrimary): array
     {
-        if (!$request->hasFile('images')) {
+        if (! $request->hasFile('images')) {
             return [];
         }
 

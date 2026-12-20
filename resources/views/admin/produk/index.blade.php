@@ -30,6 +30,12 @@
     </div>
   @endif
 
+  @if (session('error'))
+    <div class="admin-alert admin-alert--error" role="alert" style="padding:12px 16px;margin-bottom:14px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;font-weight:700;">
+      {{ session('error') }}
+    </div>
+  @endif
+
   <div class="admin-back-row">
     <a class="admin-button admin-back-button" href="{{ route('admin.dashboard') }}">
       <img src="{{ asset('images/admin-produk/back.svg') }}" alt="">
