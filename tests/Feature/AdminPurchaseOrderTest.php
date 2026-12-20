@@ -82,7 +82,9 @@ class AdminPurchaseOrderTest extends TestCase
         $this->assertSame('dikirim', $order->refresh()->status_pesanan);
 
         $order->update(['status_pesanan' => 'selesai']);
-        $this->get(route('admin.pesanan-beli.show', 'BL-ASLI1'))
+        $this->flushSession()
+            ->actingAs($this->createUser('Owner Toko', 'admin'))
+            ->get(route('admin.pesanan-beli.show', 'BL-ASLI1'))
             ->assertSee('KURIR-PWT-012')
             ->assertSeeInOrder(['value="Selesai"', 'selected'], false);
     }

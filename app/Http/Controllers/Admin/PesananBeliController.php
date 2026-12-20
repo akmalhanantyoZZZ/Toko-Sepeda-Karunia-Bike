@@ -60,7 +60,7 @@ class PesananBeliController extends Controller
             'no_whatsapp' => $order->no_wa,
             'alamat_pengiriman' => $order->alamat_pengiriman ?: '-',
             'status_pesanan' => Order::LABEL_STATUS[$order->status_pesanan],
-            'nomor_resi' => (string) session('pesanan_resi_'.$order->kode_order, ''),
+            'nomor_resi' => (string) $order->nomor_resi,
             'items' => $order->items->map(fn (OrderItem $item): array => [
                 'nama' => "{$item->product->nama_produk} (x{$item->qty})",
                 'harga' => $item->harga_satuan * $item->qty,
@@ -92,9 +92,10 @@ class PesananBeliController extends Controller
         ]);
 
         $order = Order::query()->where('kode_order', $kode)->firstOrFail();
-        $order->update(['status_pesanan' => array_search($validated['status_pesanan'], Order::LABEL_STATUS, true)]);
-
-        session(['pesanan_resi_'.$order->kode_order => trim((string) ($validated['nomor_resi'] ?? ''))]);
+        $order->update([
+            'status_pesanan' => array_search($validated['status_pesanan'], Order::LABEL_STATUS, true),
+            'nomor_resi' => $validated['nomor_resi'] ?? null,
+        ]);
 
         return redirect()
             ->route('admin.pesanan-beli.show', ['kode' => $order->kode_order])
