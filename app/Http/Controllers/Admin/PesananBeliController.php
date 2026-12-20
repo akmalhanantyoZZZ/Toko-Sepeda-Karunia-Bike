@@ -4,14 +4,25 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 
 class PesananBeliController extends Controller
 {
+    /**
+     * @var array<string, string>
+     */
+    private const LABEL_ONGKIR = [
+        'ambil_toko' => 'Ongkir (Ambil di Toko)',
+        'kurir_toko' => 'Ongkir Kurir Toko',
+        'jne' => 'Ongkir JNE',
+        'jnt' => 'Ongkir J&T',
+    ];
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
@@ -39,53 +50,25 @@ class PesananBeliController extends Controller
         ]);
     }
 
-    public function show(Request $request, string $kode = 'BL-0021')
+    public function show(string $kode): View
     {
+        $order = Order::query()->with(['user', 'items.product'])->where('kode_order', $kode)->firstOrFail();
+
         $pesanan = [
-            'kode' => $kode ?: 'BL-0021',
-            'nama_pelanggan' => 'Alinda Cahyani',
-            'no_whatsapp' => '0812-3456-7890',
-            'alamat_pengiriman' => 'Jl. Prof. Dr. Suharso No. 28, Arcawinangun, Purwokerto Timur',
-            'status_pesanan' => session('pesanan_status_'.($kode ?: 'BL-0021'), 'Diproses'),
-            'nomor_resi' => session('pesanan_resi_'.($kode ?: 'BL-0021'), ''),
-            'items' => [
-                [
-                    'nama' => 'Polygon Xtrada 7 2026 (x1)',
-                    'harga' => 6850000,
-                ],
-                [
-                    'nama' => 'Helm Pacific Aero Pro (x1)',
-                    'harga' => 385000,
-                ],
-            ],
-            'ongkir' => 15000,
-            'total' => 7250000,
+            'kode' => $order->kode_order,
+            'nama_pelanggan' => $order->user->name,
+            'no_whatsapp' => $order->no_wa,
+            'alamat_pengiriman' => $order->alamat_pengiriman ?: '-',
+            'status_pesanan' => Order::LABEL_STATUS[$order->status_pesanan],
+            'nomor_resi' => (string) session('pesanan_resi_'.$order->kode_order, ''),
+            'items' => $order->items->map(fn (OrderItem $item): array => [
+                'nama' => "{$item->product->nama_produk} (x{$item->qty})",
+                'harga' => $item->harga_satuan * $item->qty,
+            ])->all(),
+            'label_ongkir' => self::LABEL_ONGKIR[$order->metode_pengiriman],
+            'ongkir' => $order->ongkir,
+            'total' => $order->total_harga,
         ];
-
-        if (Schema::hasTable('orders')) {
-            $row = DB::table('orders')
-                ->where('kode_order', $kode)
-                ->orWhere('id', $kode)
-                ->first();
-
-            if ($row) {
-                $pesanan['kode'] = $row->kode_order ?? $pesanan['kode'];
-                $pesanan['nama_pelanggan'] = $row->nama_penerima ?? $row->nama_pelanggan ?? $pesanan['nama_pelanggan'];
-                $pesanan['no_whatsapp'] = $row->no_wa ?? $row->no_whatsapp ?? $row->telepon ?? $pesanan['no_whatsapp'];
-                $pesanan['alamat_pengiriman'] = $row->alamat ?? $row->alamat_pengiriman ?? $pesanan['alamat_pengiriman'];
-                $pesanan['status_pesanan'] = session(
-                    'pesanan_status_'.$pesanan['kode'],
-                    ucfirst(str_replace('_', ' ', (string) ($row->status_pesanan ?? $row->status ?? 'Diproses')))
-                );
-                $pesanan['nomor_resi'] = session(
-                    'pesanan_resi_'.$pesanan['kode'],
-                    (string) ($row->nomor_resi ?? $row->resi ?? '')
-                );
-                if (isset($row->total_harga) && (int) $row->total_harga > 0) {
-                    $pesanan['total'] = (int) $row->total_harga;
-                }
-            }
-        }
 
         $waNumber = preg_replace('/\D+/', '', $pesanan['no_whatsapp']);
         if (str_starts_with($waNumber, '0')) {
@@ -94,43 +77,27 @@ class PesananBeliController extends Controller
         $waText = urlencode("Halo {$pesanan['nama_pelanggan']}, konfirmasi pesanan {$pesanan['kode']} dari Karunia Bike Purwokerto.");
         $waUrl = "https://wa.me/{$waNumber}?text={$waText}";
 
-        $opsiStatus = ['Menunggu Konfirmasi', 'Diproses', 'Dikirim', 'Selesai', 'Dibatalkan'];
-
-        return view('admin.pesanan-beli.show', compact('pesanan', 'waUrl', 'opsiStatus'));
+        return view('admin.pesanan-beli.show', [
+            'pesanan' => $pesanan,
+            'waUrl' => $waUrl,
+            'opsiStatus' => array_values(Order::LABEL_STATUS),
+        ]);
     }
 
-    public function updateStatus(Request $request, string $kode)
+    public function updateStatus(Request $request, string $kode): RedirectResponse
     {
         $validated = $request->validate([
-            'status_pesanan' => ['required', 'string', 'max:100'],
+            'status_pesanan' => ['required', Rule::in(Order::LABEL_STATUS)],
             'nomor_resi' => ['nullable', 'string', 'max:120'],
         ]);
 
-        session([
-            'pesanan_status_'.$kode => $validated['status_pesanan'],
-            'pesanan_resi_'.$kode => trim((string) ($validated['nomor_resi'] ?? '')),
-        ]);
+        $order = Order::query()->where('kode_order', $kode)->firstOrFail();
+        $order->update(['status_pesanan' => array_search($validated['status_pesanan'], Order::LABEL_STATUS, true)]);
 
-        if (Schema::hasTable('orders')) {
-            $query = DB::table('orders')->where('kode_order', $kode);
-            if ($query->exists()) {
-                $updateData = [];
-                if (Schema::hasColumn('orders', 'status_pesanan')) {
-                    $updateData['status_pesanan'] = strtolower(str_replace(' ', '_', $validated['status_pesanan']));
-                } elseif (Schema::hasColumn('orders', 'status')) {
-                    $updateData['status'] = strtolower(str_replace(' ', '_', $validated['status_pesanan']));
-                }
-                if (Schema::hasColumn('orders', 'nomor_resi')) {
-                    $updateData['nomor_resi'] = trim((string) ($validated['nomor_resi'] ?? ''));
-                }
-                if (! empty($updateData)) {
-                    $query->update($updateData);
-                }
-            }
-        }
+        session(['pesanan_resi_'.$order->kode_order => trim((string) ($validated['nomor_resi'] ?? ''))]);
 
         return redirect()
-            ->route('admin.pesanan-beli.show', ['kode' => $kode])
+            ->route('admin.pesanan-beli.show', ['kode' => $order->kode_order])
             ->with('success', 'Perubahan status pesanan berhasil disimpan.');
     }
 }

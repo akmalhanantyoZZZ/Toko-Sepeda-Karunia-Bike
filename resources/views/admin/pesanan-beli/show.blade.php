@@ -147,7 +147,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="flex items-center gap-3.5">
-                        <a href="{{ route('admin.dashboard') }}" aria-label="Kembali ke Dashboard" class="w-9 h-9 rounded-full bg-[var(--bg-warm-subtle)] border border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] flex items-center justify-center transition-colors shrink-0">
+                        <a href="{{ route('admin.pesanan-beli.index') }}" aria-label="Kembali ke daftar pesanan beli" class="w-9 h-9 rounded-full bg-[var(--bg-warm-subtle)] border border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] flex items-center justify-center transition-colors shrink-0">
                             <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                         </a>
                         <h1 class="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">Detail Pesanan {{ $pesanan['kode'] }}</h1>
@@ -193,7 +193,7 @@
                                 @endforeach
 
                                 <div class="flex items-center justify-between gap-4 text-[var(--text-muted)] pt-0.5">
-                                    <span>Ongkir Kurir Toko</span>
+                                    <span>{{ $pesanan['label_ongkir'] }}</span>
                                     <span class="tabular-nums">Rp {{ number_format($pesanan['ongkir'], 0, ',', '.') }}</span>
                                 </div>
                             </div>

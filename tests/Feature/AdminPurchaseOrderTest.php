@@ -48,6 +48,56 @@ class AdminPurchaseOrderTest extends TestCase
             ->assertSee('Belum ada pesanan beli.');
     }
 
+    public function test_order_detail_shows_the_stored_order(): void
+    {
+        $this->createOrder('BL-ASLI1', 'Budi Santoso');
+
+        $this->actingAs($this->createUser('Owner Toko', 'admin'))
+            ->get(route('admin.pesanan-beli.show', 'BL-ASLI1'))
+            ->assertOk()
+            ->assertSeeInOrder(['Budi Santoso', '085700001111', 'Jl. Kenanga No. 5, Purwokerto'])
+            ->assertSeeInOrder(['Helm Pacific (x2)', 'Rp 770.000', 'Ongkir Kurir Toko', 'Rp 15.000', 'Rp 785.000'])
+            ->assertSee('https://wa.me/6285700001111', false)
+            ->assertDontSee('Polygon Xtrada 7 2026');
+    }
+
+    public function test_unknown_order_code_is_not_found(): void
+    {
+        $this->actingAs($this->createUser('Owner Toko', 'admin'))
+            ->get(route('admin.pesanan-beli.show', 'NGAWUR-99'))
+            ->assertNotFound();
+
+        $this->put(route('admin.pesanan-beli.update-status', 'NGAWUR-99'), ['status_pesanan' => 'Dikirim'])
+            ->assertNotFound();
+    }
+
+    public function test_saved_order_status_is_stored_and_shown(): void
+    {
+        $order = $this->createOrder('BL-ASLI1', 'Budi Santoso');
+
+        $this->actingAs($this->createUser('Owner Toko', 'admin'))
+            ->put(route('admin.pesanan-beli.update-status', 'BL-ASLI1'), ['status_pesanan' => 'Dikirim', 'nomor_resi' => 'KURIR-PWT-012'])
+            ->assertRedirectToRoute('admin.pesanan-beli.show', 'BL-ASLI1');
+
+        $this->assertSame('dikirim', $order->refresh()->status_pesanan);
+
+        $order->update(['status_pesanan' => 'selesai']);
+        $this->get(route('admin.pesanan-beli.show', 'BL-ASLI1'))
+            ->assertSee('KURIR-PWT-012')
+            ->assertSeeInOrder(['value="Selesai"', 'selected'], false);
+    }
+
+    public function test_unknown_order_status_is_rejected(): void
+    {
+        $order = $this->createOrder('BL-ASLI1', 'Budi Santoso');
+
+        $this->actingAs($this->createUser('Owner Toko', 'admin'))
+            ->put(route('admin.pesanan-beli.update-status', 'BL-ASLI1'), ['status_pesanan' => 'Ngawur'])
+            ->assertSessionHasErrors('status_pesanan');
+
+        $this->assertSame('menunggu_konfirmasi', $order->refresh()->status_pesanan);
+    }
+
     private function createUser(string $name, string $role): User
     {
         return User::query()->create([
