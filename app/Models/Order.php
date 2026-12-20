@@ -6,6 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
+    /**
+     * @var array<string, string>
+     */
+    public const LABEL_STATUS = [
+        'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
+        'diproses' => 'Diproses',
+        'dikirim' => 'Dikirim',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
     protected $guarded = [];
 
     public function items()
