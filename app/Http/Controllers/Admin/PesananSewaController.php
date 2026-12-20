@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Rental;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -10,9 +13,31 @@ use Illuminate\Support\Facades\Schema;
 
 class PesananSewaController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        return $this->show($request, 'SW-0012');
+        $search = trim((string) $request->query('q', ''));
+        $statusFilter = (string) $request->query('status', '');
+
+        $pesanan = Rental::query()
+            ->with(['user', 'product'])
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $query) use ($search): void {
+                    $query->whereLike('kode_sewa', "%{$search}%")
+                        ->orWhereHas('user', fn (Builder $user) => $user->whereLike('name', "%{$search}%"));
+                });
+            })
+            ->when(isset(Rental::LABEL_STATUS[$statusFilter]), fn (Builder $query) => $query->where('status_sewa', $statusFilter))
+            ->latest()
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.pesanan-sewa.index', [
+            'pesanan' => $pesanan,
+            'search' => $search,
+            'statusFilter' => $statusFilter,
+            'labelStatus' => Rental::LABEL_STATUS,
+        ]);
     }
 
     public function show(Request $request, string $kode = 'SW-0012')

@@ -63,6 +63,33 @@ class AdminRentalStatusTest extends TestCase
             ->assertSee('https://wa.me/6285700001111', false);
     }
 
+    public function test_rental_list_shows_stored_rentals(): void
+    {
+        $this->createRental();
+
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.pesanan-sewa.index'))
+            ->assertOk()
+            ->assertSee(['SW-TES01', 'Pengguna customer', 'Polygon Xtrada 7', '10 Jan – 12 Jan 2027 (2 hari)', 'Rp 100.000'])
+            ->assertSee(route('admin.pesanan-sewa.show', 'SW-TES01'), false)
+            ->assertDontSee('SW-0012');
+    }
+
+    public function test_rental_list_can_be_searched_and_filtered(): void
+    {
+        $this->createRental();
+        $this->createRental(['kode_sewa' => 'SW-TES02', 'status_sewa' => 'sedang_disewa']);
+
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.pesanan-sewa.index', ['q' => 'tes02']))
+            ->assertSee('SW-TES02')
+            ->assertDontSee('SW-TES01');
+
+        $this->get(route('admin.pesanan-sewa.index', ['status' => 'menunggu_bayar']))
+            ->assertSee('SW-TES01')
+            ->assertDontSee('SW-TES02');
+    }
+
     public function test_customer_cannot_update_rental_status(): void
     {
         $rental = $this->createRental();
