@@ -81,6 +81,34 @@ class AdminDashboardTest extends TestCase
         );
     }
 
+    public function test_dashboard_lists_and_notifications_use_stored_data(): void
+    {
+        $this->createOrder('BL-ASLI1');
+        $this->createOrder('BL-ASLI2', ['status_pesanan' => 'selesai']);
+        $this->createRental('SW-ASLI1');
+        $service = $this->createService(['kode_servis' => 'SV-ASLI1']);
+
+        $response = $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee(['BL-ASLI1', 'BL-ASLI2', 'Menunggu Konfirmasi', 'Pengguna customer', '10 Jan – 12 Jan 2027 (2 hari)']);
+
+        $this->assertEqualsCanonicalizing([
+            route('admin.pesanan-beli.show', 'BL-ASLI1'),
+            route('admin.pesanan-sewa.show', 'SW-ASLI1'),
+            route('admin.servis.show', $service->id),
+        ], array_column($response->viewData('notifikasiAdmin'), 'url'));
+    }
+
+    public function test_empty_dashboard_shows_no_sample_data(): void
+    {
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Tidak ada yang perlu ditangani.')
+            ->assertDontSee(['BL-0021', 'SW-0012', 'SV-0007']);
+    }
+
     private function createUser(string $role): User
     {
         return User::query()->create([

@@ -10,10 +10,10 @@ use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -69,127 +69,42 @@ class DashboardController extends Controller
             ['label' => 'Servis Sepeda', 'count' => Service::query()->count()],
         ];
 
-        $pesananTerbaru = collect([
-            (object) [
-                'kode' => 'BL-0021',
-                'pelanggan' => 'Rizky Pratama',
-                'total' => 7250000,
-                'status' => 'Diproses',
-                'type' => 'proses',
-            ],
-            (object) [
-                'kode' => 'BL-0020',
-                'pelanggan' => 'Siti Rahmawati',
-                'total' => 5450000,
-                'status' => 'Selesai',
-                'type' => 'selesai',
-            ],
-        ]);
+        $pesananTerbaru = Order::query()->with('user')->latest()->latest('id')->limit(5)->get()
+            ->map(fn (Order $order): object => (object) [
+                'kode' => $order->kode_order,
+                'pelanggan' => $order->user->name,
+                'total' => $order->total_harga,
+                'status' => Order::LABEL_STATUS[$order->status_pesanan],
+                'type' => $order->status_pesanan === 'selesai' ? 'selesai' : 'proses',
+            ]);
 
-        if (Schema::hasTable('orders')) {
-            $query = DB::table('orders');
-            if (Schema::hasColumn('orders', 'created_at')) {
-                $query->orderByDesc('created_at');
-            } else {
-                $query->orderByDesc('id');
-            }
-            $rows = $query->limit(5)->get();
-            if ($rows->isNotEmpty()) {
-                $pesananTerbaru = $rows->map(function ($row) {
-                    $statusRaw = strtolower((string) ($row->status_pesanan ?? $row->status ?? 'diproses'));
-                    $isDone = in_array($statusRaw, ['selesai', 'completed', 'lunas'], true);
+        $servisTindakan = Service::query()
+            ->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses'])
+            ->latest('id')
+            ->limit(3)
+            ->get()
+            ->map(function (Service $service): object {
+                $dikerjakan = in_array($service->status_servis, ['dikerjakan', 'diproses'], true);
 
-                    return (object) [
-                        'kode' => $row->kode_order ?? ('BL-'.str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
-                        'pelanggan' => $row->nama_penerima ?? $row->nama_pelanggan ?? 'Pelanggan',
-                        'total' => (int) ($row->total_harga ?? $row->total ?? 0),
-                        'status' => $isDone ? 'Selesai' : ucfirst(str_replace('_', ' ', $statusRaw)),
-                        'type' => $isDone ? 'selesai' : 'proses',
-                    ];
-                });
-            }
-        }
+                return (object) [
+                    'kode' => $service->kode_servis,
+                    'status' => $dikerjakan ? 'Dikerjakan' : ($service->status_servis === 'dikonfirmasi' ? 'Cek Mekanik' : 'Antrean Masuk'),
+                    'status_color' => $dikerjakan ? 'text-[#C84B11]' : 'text-[#6B7280]',
+                    'meta' => $service->jenis_sepeda.' • '.$service->nama_pelanggan,
+                ];
+            });
 
-        $servisTindakan = collect([
-            (object) [
-                'kode' => 'SV-0007',
-                'status' => 'Dikerjakan',
-                'status_color' => 'text-[#C84B11]',
-                'meta' => 'Polygon Xtrada 7 • Alin',
-            ],
-            (object) [
-                'kode' => 'SV-0008',
-                'status' => 'Antrean Masuk',
-                'status_color' => 'text-[#6B7280]',
-                'meta' => 'United Trifold • Bagus',
-            ],
-        ]);
-
-        if (Schema::hasTable('services')) {
-            $query = DB::table('services');
-            if (Schema::hasColumn('services', 'status_servis')) {
-                $query->whereIn('status_servis', ['menunggu', 'dikonfirmasi', 'dikerjakan', 'diproses', 'antrean']);
-            }
-            $rows = $query->orderByDesc('id')->limit(3)->get();
-            if ($rows->isNotEmpty()) {
-                $servisTindakan = $rows->map(function ($row) {
-                    $st = strtolower((string) ($row->status_servis ?? 'menunggu'));
-                    $inProgress = in_array($st, ['dikerjakan', 'diproses'], true);
-                    $sepeda = $row->jenis_sepeda ?? 'Unit Sepeda';
-                    $pelanggan = $row->nama_pelanggan ?? 'Pelanggan';
-
-                    return (object) [
-                        'kode' => $row->kode_servis ?? ('SV-'.str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
-                        'status' => $inProgress ? 'Dikerjakan' : ($st === 'dikonfirmasi' ? 'Cek Mekanik' : 'Antrean Masuk'),
-                        'status_color' => $inProgress ? 'text-[#C84B11]' : 'text-[#6B7280]',
-                        'meta' => $sepeda.' • '.$pelanggan,
-                    ];
-                });
-            }
-        }
-
-        $sewaMenungguKonfirmasi = collect([
-            (object) [
-                'kode' => 'SW-0012',
-                'meta' => 'Polygon Xtrada 7 • Alin',
-                'jadwal' => 'Mulai 5 Des 2026',
-            ],
-        ]);
-
-        if (Schema::hasTable('rentals')) {
-            $query = DB::table('rentals');
-            if (Schema::hasColumn('rentals', 'status_sewa')) {
-                $query->whereIn('status_sewa', ['menunggu_bayar', 'menunggu']);
-            }
-            $rows = $query->orderByDesc('id')->limit(2)->get();
-            if ($rows->isNotEmpty()) {
-                $sewaMenungguKonfirmasi = $rows->map(function ($row) {
-                    $productName = 'Unit Sepeda';
-                    if (Schema::hasTable('products') && isset($row->product_id)) {
-                        $prod = DB::table('products')->where('id', $row->product_id)->first();
-                        if ($prod && isset($prod->nama_produk)) {
-                            $productName = $prod->nama_produk;
-                        }
-                    }
-                    $customerName = 'Penyewa';
-                    if (Schema::hasTable('users') && isset($row->user_id)) {
-                        $usr = DB::table('users')->where('id', $row->user_id)->first();
-                        if ($usr && isset($usr->name)) {
-                            $customerName = $usr->name;
-                        }
-                    }
-                    $tgl = isset($row->tanggal_mulai)
-                        ? 'Mulai '.Carbon::parse($row->tanggal_mulai)->translatedFormat('j M Y')
-                        : 'Menunggu jadwal';
-
-                    return (object) [
-                        'kode' => $row->kode_sewa ?? ('SW-'.str_pad((string) $row->id, 4, '0', STR_PAD_LEFT)),
-                        'meta' => $productName.' • '.$customerName,
-                        'jadwal' => $tgl,
-                    ];
-                });
-            }
-        }
+        $sewaMenungguKonfirmasi = Rental::query()
+            ->with(['user', 'product'])
+            ->where('status_sewa', 'menunggu_bayar')
+            ->latest('id')
+            ->limit(2)
+            ->get()
+            ->map(fn (Rental $rental): object => (object) [
+                'kode' => $rental->kode_sewa,
+                'meta' => $rental->product->nama_produk.' • '.$rental->user->name,
+                'jadwal' => $rental->jadwal(),
+            ]);
 
         if ($search !== '') {
             $needle = mb_strtolower($search);
@@ -201,34 +116,7 @@ class DashboardController extends Controller
             )->values();
         }
 
-        $servisNotifUrl = route('admin.servis.show-kode', ['kode' => 'SV-0007']);
-        if (Schema::hasTable('services')) {
-            $srvTarget = Schema::hasColumn('services', 'kode_servis')
-                ? DB::table('services')->where('kode_servis', 'SV-0007')->first()
-                : null;
-
-            if ($srvTarget && isset($srvTarget->id)) {
-                $servisNotifUrl = route('admin.servis.show', ['service' => $srvTarget->id]);
-            }
-        }
-
-        $notifikasiAdmin = [
-            [
-                'title' => 'Pesanan Baru BL-0021',
-                'subtitle' => 'Alinda Cahyani • Rp 7.250.000',
-                'url' => route('admin.pesanan-beli.show', ['kode' => 'BL-0021']),
-            ],
-            [
-                'title' => 'Sewa Menunggu SW-0012',
-                'subtitle' => 'Alin • Polygon Xtrada 7 (3 hari)',
-                'url' => route('admin.pesanan-sewa.show', ['kode' => 'SW-0012']),
-            ],
-            [
-                'title' => 'Servis SV-0007 Dikerjakan',
-                'subtitle' => 'Estimasi selesai 7 Des 2026',
-                'url' => $servisNotifUrl,
-            ],
-        ];
+        $notifikasiAdmin = $this->notifikasi();
 
         return view('admin.dashboard', compact(
             'search',
@@ -242,6 +130,45 @@ class DashboardController extends Controller
             'sewaMenungguKonfirmasi',
             'notifikasiAdmin'
         ));
+    }
+
+    /**
+     * Pesanan, sewa, dan servis yang belum ditangani admin, terbaru lebih dulu.
+     *
+     * @return list<array{title: string, subtitle: string, url: string}>
+     */
+    private function notifikasi(): array
+    {
+        $pesanan = Order::query()->with('user')->where('status_pesanan', 'menunggu_konfirmasi')->latest()->limit(5)->get()
+            ->map(fn (Order $order): array => [
+                'waktu' => $order->created_at,
+                'title' => "Pesanan Baru {$order->kode_order}",
+                'subtitle' => $order->user->name.' • Rp '.number_format($order->total_harga, 0, ',', '.'),
+                'url' => route('admin.pesanan-beli.show', ['kode' => $order->kode_order]),
+            ]);
+
+        $sewa = Rental::query()->with(['user', 'product'])->where('status_sewa', 'menunggu_bayar')->latest()->limit(5)->get()
+            ->map(fn (Rental $rental): array => [
+                'waktu' => $rental->created_at,
+                'title' => "Sewa Menunggu {$rental->kode_sewa}",
+                'subtitle' => "{$rental->user->name} • {$rental->product->nama_produk} ({$rental->durasi_hari} hari)",
+                'url' => route('admin.pesanan-sewa.show', ['kode' => $rental->kode_sewa]),
+            ]);
+
+        $servis = Service::query()->where('status_servis', 'menunggu')->latest()->limit(5)->get()
+            ->map(fn (Service $service): array => [
+                'waktu' => $service->created_at,
+                'title' => "Servis Masuk {$service->kode_servis}",
+                'subtitle' => "{$service->nama_pelanggan} • {$service->jenis_sepeda}",
+                'url' => route('admin.servis.show', ['service' => $service->id]),
+            ]);
+
+        return $pesanan->toBase()->concat($sewa)->concat($servis)
+            ->sortByDesc('waktu')
+            ->take(5)
+            ->map(fn (array $item): array => Arr::except($item, 'waktu'))
+            ->values()
+            ->all();
     }
 
     /**

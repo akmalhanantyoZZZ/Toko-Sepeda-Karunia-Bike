@@ -68,38 +68,6 @@
         $displayName = $adminUser?->name ?? 'Hendra Wijaya';
         $displayEmail = $adminUser?->email ?? 'admin@karuniabike.id';
         $search = $search ?? request('q', '');
-
-        $pesananTerbaru = $pesananTerbaru ?? collect([
-            (object) ['kode' => 'BL-0021', 'pelanggan' => 'Rizky Pratama', 'total' => 7250000, 'status' => 'Diproses', 'type' => 'proses'],
-            (object) ['kode' => 'BL-0020', 'pelanggan' => 'Siti Rahmawati', 'total' => 5450000, 'status' => 'Selesai', 'type' => 'selesai'],
-        ]);
-
-        $servisTindakan = $servisTindakan ?? collect([
-            (object) ['kode' => 'SV-0007', 'status' => 'Dikerjakan', 'status_color' => 'text-[#C84B11]', 'meta' => 'Polygon Xtrada 7 • Alin'],
-            (object) ['kode' => 'SV-0008', 'status' => 'Antrean Masuk', 'status_color' => 'text-[#6B7280]', 'meta' => 'United Trifold • Bagus'],
-        ]);
-
-        $sewaMenungguKonfirmasi = $sewaMenungguKonfirmasi ?? collect([
-            (object) ['kode' => 'SW-0012', 'meta' => 'Polygon Xtrada 7 • Alin', 'jadwal' => 'Mulai 5 Des 2026'],
-        ]);
-
-        $notifikasiAdmin = $notifikasiAdmin ?? [
-            [
-                'title' => 'Pesanan Baru BL-0021',
-                'subtitle' => 'Alinda Cahyani • Rp 7.250.000',
-                'url' => route('admin.pesanan-beli.show', ['kode' => 'BL-0021']),
-            ],
-            [
-                'title' => 'Sewa Menunggu SW-0012',
-                'subtitle' => 'Alin • Polygon Xtrada 7 (3 hari)',
-                'url' => route('admin.pesanan-sewa.show', ['kode' => 'SW-0012']),
-            ],
-            [
-                'title' => 'Servis SV-0007 Dikerjakan',
-                'subtitle' => 'Estimasi selesai 7 Des 2026',
-                'url' => route('admin.servis.show-kode', ['kode' => 'SV-0007']),
-            ],
-        ];
     @endphp
 
     <div class="min-h-screen flex">
@@ -198,7 +166,9 @@
                             class="relative w-9 h-9 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] flex items-center justify-center text-[var(--text-primary)] transition-colors"
                         >
                             <span class="material-symbols-outlined text-[19px]">notifications</span>
-                            <span class="w-2 h-2 rounded-full bg-red-500 absolute top-2 right-2.5"></span>
+                            @if ($notifikasiAdmin)
+                                <span class="w-2 h-2 rounded-full bg-red-500 absolute top-2 right-2.5"></span>
+                            @endif
                         </button>
 
                         <div
@@ -213,7 +183,7 @@
                             </div>
 
                             <div class="space-y-1.5">
-                                @foreach ($notifikasiAdmin as $notif)
+                                @forelse ($notifikasiAdmin as $notif)
                                     <a
                                         href="{{ $notif['url'] }}"
                                         class="block p-2.5 rounded-xl hover:bg-white transition-colors"
@@ -221,7 +191,9 @@
                                         <p class="text-xs font-bold text-[var(--text-primary)] leading-snug">{{ $notif['title'] }}</p>
                                         <p class="text-[11px] text-[var(--text-muted)] leading-snug mt-0.5">{{ $notif['subtitle'] }}</p>
                                     </a>
-                                @endforeach
+                                @empty
+                                    <p class="py-3 text-center text-[11px] text-[var(--text-muted)]">Tidak ada yang perlu ditangani.</p>
+                                @endforelse
                             </div>
                         </div>
                     </div>
