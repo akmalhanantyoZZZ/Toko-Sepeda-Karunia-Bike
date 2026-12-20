@@ -58,11 +58,7 @@ class ProdukController extends Controller
 
     public function create(): View
     {
-        $viewName = view()->exists('admin.produk.form')
-            ? 'admin.produk.form'
-            : 'admin.produk.create';
-
-        return view($viewName, [
+        return view('admin.produk.form', [
             'product' => null,
             'isEdit' => false,
             'kategoriSepeda' => array_keys(Product::KATEGORI_SEPEDA),
@@ -110,11 +106,7 @@ class ProdukController extends Controller
     {
         $produk->load('images');
 
-        $viewName = view()->exists('admin.produk.form')
-            ? 'admin.produk.form'
-            : 'admin.produk.create';
-
-        return view($viewName, [
+        return view('admin.produk.form', [
             'product' => $produk,
             'isEdit' => true,
             'kategoriSepeda' => array_keys(Product::KATEGORI_SEPEDA),
@@ -159,6 +151,8 @@ class ProdukController extends Controller
                     ->orderByDesc('is_primary')
                     ->orderBy('id')
                     ->first();
+                // Kalau foto utama dihapus, foto berikutnya menggantikan.
+                $firstImage?->update(['is_primary' => true]);
 
                 $this->setProductPrimaryImage($produk, $firstImage?->image_path);
             });

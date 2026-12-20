@@ -25,10 +25,6 @@
 @endsection
 
 @section('content')
-  @if (session('success'))
-    <p class="payment-alert" role="status">{{ session('success') }}</p>
-  @endif
-
   @error('status_pembayaran')
     <p class="payment-alert payment-alert--error" role="alert">Status pembayaran tidak dikenal.</p>
   @enderror

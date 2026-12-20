@@ -8,6 +8,7 @@ use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminProductDeleteTest extends TestCase
@@ -39,6 +40,32 @@ class AdminProductDeleteTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertModelMissing($this->product);
+    }
+
+    public function test_deleting_the_main_photo_makes_the_next_photo_the_main_one(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/satu.jpg', 'satu');
+        Storage::disk('public')->put('products/dua.jpg', 'dua');
+        $satu = $this->product->images()->create(['image_path' => 'products/satu.jpg', 'is_primary' => true]);
+        $dua = $this->product->images()->create(['image_path' => 'products/dua.jpg', 'is_primary' => false]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.produk.edit', $this->product))
+            ->assertSee('name="delete_images[]" value="'.$satu->id.'"', false);
+
+        $this->put(route('admin.produk.update', $this->product), [
+            'nama_produk' => 'Polygon Xtrada 7',
+            'kategori' => 'mtb',
+            'harga' => 7000000,
+            'stok' => 2,
+            'is_active' => 1,
+            'delete_images' => [$satu->id],
+        ])->assertRedirectToRoute('admin.produk.index');
+
+        $this->assertModelMissing($satu);
+        Storage::disk('public')->assertMissing('products/satu.jpg');
+        $this->assertTrue($this->product->primaryImage()->first()->is($dua));
     }
 
     public function test_ordered_product_is_kept_together_with_the_order_contents(): void

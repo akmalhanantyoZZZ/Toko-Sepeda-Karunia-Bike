@@ -22,21 +22,6 @@
 @endsection
 
 @section('content')
-  @if (session('success'))
-    <div id="admin-alert-success" class="admin-alert admin-alert--success" role="status" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;font-weight:700;">
-      <span>{{ session('success') }}</span>
-      <button type="button" onclick="document.getElementById('admin-alert-success')?.remove()" aria-label="Tutup notifikasi" style="background:none;border:none;color:#065f46;font-weight:800;font-size:16px;line-height:1;cursor:pointer;padding:0 4px;">
-        &times;
-      </button>
-    </div>
-  @endif
-
-  @if (session('error'))
-    <div class="admin-alert admin-alert--error" role="alert" style="padding:12px 16px;margin-bottom:14px;border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;font-weight:700;">
-      {{ session('error') }}
-    </div>
-  @endif
-
   <div class="admin-back-row">
     <a class="admin-button admin-back-button" href="{{ route('admin.dashboard') }}">
       <img src="{{ asset('images/admin-produk/back.svg') }}" alt="">

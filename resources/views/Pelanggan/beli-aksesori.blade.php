@@ -19,8 +19,9 @@
 
     <div class="flex items-end justify-between mb-8">
       <div>
-        <h1 class="font-headline text-headline-lg text-charcoal">Katalog Aksesori &amp; Sparepart</h1>
-        <p class="font-body text-body-lg text-text-secondary mt-1">Helm, lampu LED, gembok, dan suku cadang resmi siap pasang di Karunia Bike Purwokerto.</p>
+        <span class="inline-block px-3 py-1 mb-2 rounded-full bg-light-orange-tint text-primary-orange font-label text-label-sm">Perlengkapan Resmi &amp; Bergaransi</span>
+        <h1 class="font-headline text-headline-lg text-charcoal">Katalog Aksesori Sepeda</h1>
+        <p class="font-body text-body-lg text-text-secondary mt-1">Perlengkapan berkendara aman dan nyaman untuk pesepeda Purwokerto</p>
       </div>
       <div class="flex items-center gap-3">
         <label for="sort-acc" class="font-label text-label-md text-text-secondary">Urutkan:</label>
@@ -36,7 +37,7 @@
       <!-- Filter Sidebar -->
       <aside class="col-span-3 bg-surface-card rounded-xl border border-border-orange-subtle p-6 shadow-sm space-y-6">
         <div>
-          <h2 class="font-title text-title-md text-charcoal mb-3">Kategori</h2>
+          <h2 class="font-title text-title-md text-charcoal mb-3">Kategori Aksesori</h2>
           <div class="space-y-2.5">
             @foreach ($kategoriLabels as $label)
               <label class="flex items-center gap-2.5 cursor-pointer">

@@ -1,8 +1,8 @@
 :root {
   --admin-bg: #fff8f0;
   --admin-surface: #fff;
-  --admin-primary: #c84b11;
-  --admin-primary-hover: #a83e0d;
+  --admin-primary: #c2410c;
+  --admin-primary-hover: #9a3412;
   --admin-peach: #fdebd3;
   --admin-soft-peach: #ffedd5;
   --admin-border: #fed7aa;
@@ -392,7 +392,7 @@ select {
 .admin-search:focus,
 .admin-category:focus {
   border-color: var(--admin-primary);
-  outline: 2px solid rgb(200 75 17 / 15%);
+  outline: 2px solid rgb(194 65 12 / 15%);
   outline-offset: 1px;
 }
 

@@ -49,7 +49,22 @@ class AdminRentalStatusTest extends TestCase
             ->withSession(['sewa_status_'.$rental->kode_sewa => 'Status Lama'])
             ->get(route('admin.pesanan-sewa.show', $rental->kode_sewa))
             ->assertOk()
-            ->assertSee('name="status_sewa" value="'.$label.'"', false);
+            ->assertSeeInOrder(['Status Saat Ini', $label, 'Aksi Langkah Sewa']);
+    }
+
+    public function test_rental_detail_selects_the_step_the_admin_is_at(): void
+    {
+        $rental = $this->createRental();
+        $url = route('admin.pesanan-sewa.show', $rental->kode_sewa);
+        $this->actingAs($this->createUser('admin'));
+
+        $this->get($url)->assertSee('name="status_sewa" value="Dikonfirmasi"', false)->assertSee('Batalkan Sewa');
+
+        $rental->update(['status_sewa' => 'sedang_disewa']);
+        $this->get($url)->assertSee('name="status_sewa" value="Sedang Disewa"', false);
+
+        $rental->update(['status_sewa' => 'selesai']);
+        $this->get($url)->assertSee('name="status_sewa" value="Selesai"', false)->assertDontSee('Batalkan Sewa');
     }
 
     public function test_rental_detail_shows_the_booked_schedule_and_phone_number(): void

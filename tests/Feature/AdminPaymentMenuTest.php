@@ -38,7 +38,7 @@ class AdminPaymentMenuTest extends TestCase
         foreach (['/admin', '/admin/dashboard'] as $alamat) {
             $this->get($alamat)
                 ->assertOk()
-                ->assertSeeInOrder(['href="'.route('admin.dashboard').'"', 'nav-item-active', 'Produk'], false);
+                ->assertSeeInOrder(['is-active', 'href="'.route('admin.dashboard').'"', 'href="'.route('admin.produk.index').'"'], false);
         }
     }
 

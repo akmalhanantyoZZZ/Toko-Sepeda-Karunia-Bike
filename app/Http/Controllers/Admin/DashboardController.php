@@ -94,7 +94,6 @@ class DashboardController extends Controller
                 return (object) [
                     'kode' => $service->kode_servis,
                     'status' => $dikerjakan ? 'Dikerjakan' : ($service->status_servis === 'dikonfirmasi' ? 'Cek Mekanik' : 'Antrean Masuk'),
-                    'status_color' => $dikerjakan ? 'text-[#C84B11]' : 'text-[#6B7280]',
                     'meta' => $service->jenis_sepeda.' • '.$service->nama_pelanggan,
                 ];
             });
