@@ -88,6 +88,15 @@ class AdminServiceStatusTest extends TestCase
             ->assertDontSee('Bagus Setiawan');
     }
 
+    public function test_service_dates_use_indonesian_month_names(): void
+    {
+        $service = $this->createService(['tanggal_booking' => '2026-12-21', 'estimasi_selesai' => '2026-08-23']);
+        $this->actingAs($this->createUser('admin'));
+
+        $this->get(route('admin.servis.index'))->assertSee(['21 Des 2026', '23 Agt 2026'])->assertDontSee('Dec');
+        $this->get(route('admin.servis.show', $service))->assertSee(['21 Des 2026', '23 Agt 2026']);
+    }
+
     public function test_updating_a_service_by_code_saves_it_and_returns_404_for_an_unknown_code(): void
     {
         $service = $this->createService(['kode_servis' => 'SV-KODE1']);
