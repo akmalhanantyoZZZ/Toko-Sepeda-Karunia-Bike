@@ -98,6 +98,24 @@ class AdminPaymentTest extends TestCase
         $this->assertNull($order->waktu_bayar);
     }
 
+    public function test_cancelled_transactions_cannot_be_paid_and_are_left_out_of_the_totals(): void
+    {
+        $order = $this->createOrder('BL-BATAL', 7250000, 'menunggu');
+        $order->update(['status_pesanan' => 'dibatalkan']);
+        $this->createRental('SW-BATAL', 150000, 'lunas')->update(['status_sewa' => 'dibatalkan']);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.pembayaran.update-status', 'BL-BATAL'), ['status_pembayaran' => 'lunas'])
+            ->assertSessionHas('error');
+        $this->assertSame('menunggu', $order->refresh()->status_pembayaran);
+
+        $this->get(route('admin.pembayaran.index'))
+            ->assertSeeInOrder(['Total Masuk', 'Rp 0', 'Menunggu Pembayaran', 'Rp 0', 'Gagal / Kedaluwarsa', 'Rp 7.400.000'])
+            ->assertSee(['BL-BATAL', 'SW-BATAL', 'Dibatalkan'])
+            ->assertDontSee('Tandai Lunas');
+        $this->assertStringContainsString('Dibatalkan', $this->get(route('admin.pembayaran.export-csv'))->streamedContent());
+    }
+
     public function test_confirming_twice_keeps_the_first_payment_time(): void
     {
         $order = $this->createOrder('BL-0021', 7250000, 'lunas');

@@ -127,6 +127,37 @@ class AdminServiceStatusTest extends TestCase
         $this->get(route('admin.servis.show-kode', 'NGAWUR'))->assertNotFound();
     }
 
+    public function test_service_list_shows_the_complaint_instead_of_the_mechanic_note(): void
+    {
+        $this->createService(['catatan_mekanik' => 'Kampas rem sudah diganti']);
+
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.servis.index'))
+            ->assertSee('Rem belakang berdecit')
+            ->assertDontSee('Kampas rem sudah diganti');
+    }
+
+    public function test_admin_can_cancel_a_service_and_reopen_it(): void
+    {
+        $service = $this->createService();
+        $url = route('admin.servis.update', $service);
+        $this->actingAs($this->createUser('admin'));
+
+        $this->put($url, ['tahap_servis' => 1, 'biaya_servis' => 0, 'batalkan' => 1])->assertSessionHasNoErrors();
+        $this->assertSame('dibatalkan', $service->fresh()->status_servis);
+
+        $this->get(route('admin.servis.show', $service))
+            ->assertSee('Servis ini sudah dibatalkan.')
+            ->assertDontSee('name="batalkan"', false);
+        $this->get(route('admin.servis.index', ['status' => 'dibatalkan']))->assertSee(['SV-TES01', 'servis-status--dibatalkan'], false);
+
+        $this->put($url, ['tahap_servis' => '', 'biaya_servis' => 0])->assertSessionHasErrors('tahap_servis');
+        $this->assertSame('dibatalkan', $service->fresh()->status_servis);
+
+        $this->put($url, ['tahap_servis' => 2, 'biaya_servis' => 0]);
+        $this->assertSame('dikonfirmasi', $service->fresh()->status_servis);
+    }
+
     public function test_customer_cannot_update_service_status(): void
     {
         $service = $this->createService();

@@ -1,0 +1,111 @@
+.admin-products-table .servis-table__teks {
+  max-width: 220px;
+  white-space: normal;
+}
+
+.servis-status--dikerjakan,
+.servis-status--antrean {
+  background: #fef3c7;
+}
+
+.servis-status--dikerjakan::before {
+  background: #8b5cf6;
+}
+
+.servis-status--antrean::before {
+  background: #f59e0b;
+}
+
+.servis-status--selesai {
+  background: rgb(22 163 74 / 15%);
+}
+
+.servis-status--selesai::before {
+  background: #16a34a;
+}
+
+.servis-status--dibatalkan {
+  background: rgb(220 38 38 / 15%);
+}
+
+.servis-status--dibatalkan::before {
+  background: var(--admin-danger);
+}
+
+.servis-kelola {
+  color: var(--admin-primary);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.servis-kelola:hover {
+  text-decoration: underline;
+}
+
+/* Tombol tahap: yang sudah lewat berwarna persik, yang sedang berjalan berwarna oranye. */
+.admin-page .servis-step {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
+.admin-page .servis-step:hover {
+  border-color: var(--admin-primary);
+}
+
+.admin-page .servis-step.is-done {
+  border-color: var(--admin-primary);
+  background: var(--admin-soft-peach);
+  color: var(--admin-primary);
+}
+
+.admin-page .servis-step.is-active {
+  border-color: var(--admin-primary);
+  background: var(--admin-primary);
+  color: var(--admin-surface);
+}
+
+.servis-preview {
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  background: var(--admin-bg);
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+.servis-preview .material-symbols-outlined {
+  display: block;
+  width: 1em;
+  font-size: 16px;
+}
+
+.servis-preview.is-done {
+  border-color: #fdba74;
+  background: var(--admin-soft-peach);
+  color: var(--admin-text);
+}
+
+.servis-preview.is-active {
+  border: 2px solid var(--admin-primary);
+  background: #fef3c7;
+  color: var(--admin-text);
+}
+
+.servis-preview.is-done .material-symbols-outlined,
+.servis-preview.is-active .material-symbols-outlined {
+  color: var(--admin-primary);
+}

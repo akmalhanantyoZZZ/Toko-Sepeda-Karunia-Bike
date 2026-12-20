@@ -26,6 +26,8 @@ class PembayaranController extends Controller
         'kedaluwarsa' => 'Kedaluwarsa',
     ];
 
+    private const LABEL_BATAL = 'Dibatalkan';
+
     public function index(): View
     {
         $totalPerStatus = $this->transaksi()
@@ -37,6 +39,7 @@ class PembayaranController extends Controller
         foreach (array_keys(self::LABEL_STATUS) as $status) {
             $ringkasan[$status] = (int) ($totalPerStatus[$status] ?? 0);
         }
+        $ringkasan['kedaluwarsa'] += (int) ($totalPerStatus['dibatalkan'] ?? 0);
 
         $transaksi = $this->transaksiTerbaru()->paginate(20);
         $transaksi->through(function (object $baris): object {
@@ -48,7 +51,7 @@ class PembayaranController extends Controller
         return view('admin.pembayaran.index', [
             'ringkasan' => $ringkasan,
             'transaksi' => $transaksi,
-            'labelStatus' => self::LABEL_STATUS,
+            'labelStatus' => [...self::LABEL_STATUS, 'dibatalkan' => self::LABEL_BATAL],
         ]);
     }
 
@@ -61,6 +64,12 @@ class PembayaranController extends Controller
         $transaksi = Order::query()->where('kode_order', $kode)->first()
             ?? Rental::query()->where('kode_sewa', $kode)->first()
             ?? Service::query()->where('kode_servis', $kode)->firstOrFail();
+
+        $statusTransaksi = $transaksi->status_pesanan ?? $transaksi->status_sewa ?? $transaksi->status_servis;
+        if ($statusTransaksi === 'dibatalkan') {
+            return back(fallback: route('admin.pembayaran.index'))
+                ->with('error', "Pembayaran {$kode} tidak diubah karena transaksinya sudah dibatalkan.");
+        }
 
         $status = $validated['status_pembayaran'];
         $statusTersimpan = $status;
@@ -105,7 +114,7 @@ class PembayaranController extends Controller
                     $baris->pelanggan,
                     $baris->metode_pembayaran,
                     (int) $baris->jumlah,
-                    self::LABEL_STATUS[$baris->status_pembayaran],
+                    self::LABEL_STATUS[$baris->status_pembayaran] ?? self::LABEL_BATAL,
                     $this->waktuToko($baris->waktu)->format('d/m/Y H:i'),
                 ]);
             }
@@ -119,8 +128,8 @@ class PembayaranController extends Controller
      */
     private function transaksi(): Builder
     {
-        $pembelian = $this->pembayaranDari('orders', 'kode_order', 'Beli Sepeda & Aksesori');
-        $penyewaan = $this->pembayaranDari('rentals', 'kode_sewa', 'Sewa Sepeda');
+        $pembelian = $this->pembayaranDari('orders', 'kode_order', 'status_pesanan', 'Beli Sepeda & Aksesori');
+        $penyewaan = $this->pembayaranDari('rentals', 'kode_sewa', 'status_sewa', 'Sewa Sepeda');
 
         return DB::query()->fromSub($pembelian->unionAll($penyewaan)->unionAll($this->pembayaranServis()), 'transaksi');
     }
@@ -130,7 +139,10 @@ class PembayaranController extends Controller
         return $this->transaksi()->orderByDesc('waktu')->orderByDesc('kode');
     }
 
-    private function pembayaranDari(string $tabel, string $kolomKode, string $layanan): Builder
+    /**
+     * Transaksi yang dibatalkan diberi status sendiri supaya tidak dihitung sebagai uang masuk atau tagihan.
+     */
+    private function pembayaranDari(string $tabel, string $kolomKode, string $kolomStatus, string $layanan): Builder
     {
         return DB::table($tabel)
             ->join('users', 'users.id', '=', "{$tabel}.user_id")
@@ -139,8 +151,8 @@ class PembayaranController extends Controller
                 'users.name as pelanggan',
                 "{$tabel}.metode_pembayaran",
                 "{$tabel}.total_harga as jumlah",
-                "{$tabel}.status_pembayaran",
             ])
+            ->selectRaw("CASE WHEN {$tabel}.{$kolomStatus} = 'dibatalkan' THEN 'dibatalkan' ELSE {$tabel}.status_pembayaran END as status_pembayaran")
             ->selectRaw('? as layanan', [$layanan])
             ->selectRaw("COALESCE({$tabel}.waktu_bayar, {$tabel}.created_at) as waktu");
     }

@@ -54,6 +54,7 @@ class ServisController extends Controller
             $statusLabel = match (true) {
                 $isDikerjakan => 'Dikerjakan',
                 $isSelesai => 'Selesai',
+                $st === 'dibatalkan' => 'Dibatalkan',
                 in_array($st, ['dikonfirmasi', 'cek_mekanik', 'dicek', '2'], true) => 'Cek Mekanik',
                 default => 'Antrean Masuk',
             };
@@ -66,7 +67,7 @@ class ServisController extends Controller
                 ? Carbon::parse($row->estimasi_selesai)->translatedFormat('j M Y')
                 : '-';
 
-            $keluhan = $row->catatan_mekanik ?? $row->catatan ?? $row->keluhan ?? '-';
+            $keluhan = $row->keluhan ?? '-';
 
             return (object) [
                 'id' => $row->id,
@@ -76,7 +77,12 @@ class ServisController extends Controller
                 'keluhan' => $keluhan,
                 'tanggal_antar' => $tanggalAntar,
                 'status_label' => $statusLabel,
-                'status_key' => $isDikerjakan ? 'dikerjakan' : ($isSelesai ? 'selesai' : 'antrean'),
+                'status_key' => match (true) {
+                    $isDikerjakan => 'dikerjakan',
+                    $isSelesai => 'selesai',
+                    $st === 'dibatalkan' => 'dibatalkan',
+                    default => 'antrean',
+                },
                 'estimasi' => $estimasi,
                 'detail_url' => route('admin.servis.show', $row->id),
             ];
@@ -107,22 +113,27 @@ class ServisController extends Controller
     public function update(Request $request, Service $service)
     {
         $validated = $request->validate([
-            'tahap_servis' => ['required', 'integer', 'in:1,2,3,4'],
+            'batalkan' => ['sometimes', 'accepted'],
+            'tahap_servis' => ['exclude_with:batalkan', 'required', 'integer', 'in:1,2,3,4'],
             'estimasi_selesai' => ['nullable', 'date'],
-            'biaya_servis' => ['required', 'integer', 'min:0'],
+            'biaya_servis' => ['required', 'integer', 'min:0', 'max:100000000'],
             'catatan_mekanik' => ['nullable', 'string', 'max:1000'],
         ], [
-            'tahap_servis.required' => 'Tahap servis wajib dipilih.',
+            'tahap_servis.required' => 'Pilih dulu tahap servisnya.',
+            'estimasi_selesai.date' => 'Tanggal estimasi selesai tidak dikenal.',
             'biaya_servis.required' => 'Biaya servis wajib diisi.',
+            'biaya_servis.integer' => 'Biaya servis harus berupa angka bulat tanpa titik atau koma.',
+            'biaya_servis.max' => 'Biaya servis paling banyak Rp 100.000.000.',
+            'catatan_mekanik.max' => 'Catatan progres paling banyak 1000 karakter.',
             'biaya_servis.min' => 'Biaya servis tidak boleh kurang dari 0.',
         ]);
 
-        $statusServis = match ((int) $validated['tahap_servis']) {
+        $statusServis = match ((int) ($validated['tahap_servis'] ?? 0)) {
             1 => 'menunggu',
             2 => 'dikonfirmasi',
             3 => 'dikerjakan',
             4 => 'selesai_servis',
-            default => 'menunggu',
+            default => 'dibatalkan',
         };
 
         $dataUpdate = [
@@ -144,6 +155,6 @@ class ServisController extends Controller
 
         return redirect()
             ->route('admin.servis.show', $service->id)
-            ->with('success', 'Data servis '.($service->kode_servis ?? ('SV-'.$service->id)).' berhasil diperbarui.');
+            ->with('success', "Progres servis {$service->kode_servis} berhasil disimpan.");
     }
 }

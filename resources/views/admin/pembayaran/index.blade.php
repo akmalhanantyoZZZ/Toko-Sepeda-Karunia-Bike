@@ -74,43 +74,47 @@
             <td>{{ $item->metode_pembayaran ?? '-' }}</td>
             <td class="admin-product-price">Rp {{ number_format((int) $item->jumlah, 0, ',', '.') }}</td>
             <td>
-              <span class="payment-status payment-status--{{ $item->status_pembayaran }}">{{ $labelStatus[$item->status_pembayaran] }}</span>
+              <span class="payment-status payment-status--{{ $item->status_pembayaran === 'dibatalkan' ? 'kedaluwarsa' : $item->status_pembayaran }}">{{ $labelStatus[$item->status_pembayaran] }}</span>
             </td>
             <td class="payment-time">{{ $item->waktu }}</td>
             <td>
-              <form class="payment-actions" action="{{ route('admin.pembayaran.update-status', ['kode' => $item->kode]) }}" method="POST">
-                @csrf
-                @method('PUT')
-                @if ($item->status_pembayaran === 'menunggu')
-                  <button
-                    class="payment-action payment-action--confirm"
-                    type="submit"
-                    name="status_pembayaran"
-                    value="lunas"
-                    aria-label="Tandai {{ $item->kode }} lunas"
-                    onclick="return confirm('Uang untuk {{ $item->kode }} sudah diterima?');"
-                  >Tandai Lunas</button>
-                  @if ($item->layanan !== 'Servis Sepeda')
+              @if ($item->status_pembayaran === 'dibatalkan')
+                <span class="payment-time">Transaksi batal</span>
+              @else
+                <form class="payment-actions" action="{{ route('admin.pembayaran.update-status', ['kode' => $item->kode]) }}" method="POST">
+                  @csrf
+                  @method('PUT')
+                  @if ($item->status_pembayaran === 'menunggu')
+                    <button
+                      class="payment-action payment-action--confirm"
+                      type="submit"
+                      name="status_pembayaran"
+                      value="lunas"
+                      aria-label="Tandai {{ $item->kode }} lunas"
+                      onclick="return confirm('Uang untuk {{ $item->kode }} sudah diterima?');"
+                    >Tandai Lunas</button>
+                    @if ($item->layanan !== 'Servis Sepeda')
+                      <button
+                        class="payment-action"
+                        type="submit"
+                        name="status_pembayaran"
+                        value="kedaluwarsa"
+                        aria-label="Tandai {{ $item->kode }} kedaluwarsa"
+                        onclick="return confirm('Tandai pembayaran {{ $item->kode }} kedaluwarsa?');"
+                      >Kedaluwarsa</button>
+                    @endif
+                  @else
                     <button
                       class="payment-action"
                       type="submit"
                       name="status_pembayaran"
-                      value="kedaluwarsa"
-                      aria-label="Tandai {{ $item->kode }} kedaluwarsa"
-                      onclick="return confirm('Tandai pembayaran {{ $item->kode }} kedaluwarsa?');"
-                    >Kedaluwarsa</button>
+                      value="menunggu"
+                      aria-label="Urungkan status {{ $item->kode }}"
+                      onclick="return confirm('Kembalikan {{ $item->kode }} ke Menunggu Pembayaran?');"
+                    >Urungkan</button>
                   @endif
-                @else
-                  <button
-                    class="payment-action"
-                    type="submit"
-                    name="status_pembayaran"
-                    value="menunggu"
-                    aria-label="Urungkan status {{ $item->kode }}"
-                    onclick="return confirm('Kembalikan {{ $item->kode }} ke Menunggu Pembayaran?');"
-                  >Urungkan</button>
-                @endif
-              </form>
+                </form>
+              @endif
             </td>
           </tr>
         @empty
