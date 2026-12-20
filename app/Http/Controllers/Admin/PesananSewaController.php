@@ -8,10 +8,18 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PesananSewaController extends Controller
 {
+    /**
+     * Status yang berarti unit sudah ada di toko lagi, jadi stok sewanya dikembalikan.
+     *
+     * @var list<string>
+     */
+    private const STATUS_UNIT_KEMBALI = ['selesai', 'dibatalkan'];
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
@@ -89,8 +97,33 @@ class PesananSewaController extends Controller
             'catatan_admin' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $rental = Rental::query()->where('kode_sewa', $kode)->firstOrFail();
-        $rental->update(['status_sewa' => array_search($validated['status_sewa'], Rental::LABEL_STATUS, true)]);
+        $statusBaru = array_search($validated['status_sewa'], Rental::LABEL_STATUS, true);
+
+        $rental = DB::transaction(function () use ($kode, $statusBaru): ?Rental {
+            $rental = Rental::query()->where('kode_sewa', $kode)->lockForUpdate()->firstOrFail();
+            $product = $rental->product()->lockForUpdate()->firstOrFail();
+
+            $sudahKembali = in_array($rental->status_sewa, self::STATUS_UNIT_KEMBALI, true);
+            $akanKembali = in_array($statusBaru, self::STATUS_UNIT_KEMBALI, true);
+
+            if ($akanKembali && ! $sudahKembali) {
+                $product->increment('stok_sewa');
+            } elseif ($sudahKembali && ! $akanKembali) {
+                if ($product->stok_sewa < 1) {
+                    return null;
+                }
+
+                $product->decrement('stok_sewa');
+            }
+
+            $rental->update(['status_sewa' => $statusBaru]);
+
+            return $rental;
+        });
+
+        if (! $rental) {
+            return back()->with('error', 'Status tidak diubah karena semua unit sepeda ini sedang disewa orang lain.');
+        }
 
         session(['sewa_catatan_'.$rental->kode_sewa => trim((string) ($validated['catatan_admin'] ?? ''))]);
 

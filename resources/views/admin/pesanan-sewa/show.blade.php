@@ -146,6 +146,12 @@
                     </div>
                 @endif
 
+                @if (session('error'))
+                    <div class="px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="flex items-center gap-3.5">
                         <a href="{{ route('admin.pesanan-sewa.index') }}" aria-label="Kembali ke daftar pesanan sewa" class="w-9 h-9 rounded-full bg-[var(--bg-warm-subtle)] border border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] flex items-center justify-center transition-colors shrink-0">

@@ -100,6 +100,42 @@ class AdminRentalStatusTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_finished_rental_returns_its_unit_only_once(): void
+    {
+        $rental = $this->createRental(['status_sewa' => 'sedang_disewa']);
+        $url = route('admin.pesanan-sewa.update-status', $rental->kode_sewa);
+
+        $this->actingAs($this->createUser('admin'))->put($url, ['status_sewa' => 'Selesai']);
+        $this->assertSame(3, $rental->product->fresh()->stok_sewa);
+
+        $this->put($url, ['status_sewa' => 'Selesai']);
+        $this->put($url, ['status_sewa' => 'Dibatalkan']);
+        $this->assertSame(3, $rental->product->fresh()->stok_sewa);
+    }
+
+    public function test_reopened_rental_takes_its_unit_again(): void
+    {
+        $rental = $this->createRental(['status_sewa' => 'selesai']);
+
+        $this->actingAs($this->createUser('admin'))
+            ->put(route('admin.pesanan-sewa.update-status', $rental->kode_sewa), ['status_sewa' => 'Sedang Disewa']);
+
+        $this->assertSame(1, $rental->product->fresh()->stok_sewa);
+    }
+
+    public function test_rental_cannot_be_reopened_when_every_unit_is_out(): void
+    {
+        $rental = $this->createRental(['status_sewa' => 'selesai']);
+        $rental->product->update(['stok_sewa' => 0]);
+
+        $this->actingAs($this->createUser('admin'))
+            ->put(route('admin.pesanan-sewa.update-status', $rental->kode_sewa), ['status_sewa' => 'Sedang Disewa'])
+            ->assertSessionHas('error');
+
+        $this->assertSame('selesai', $rental->fresh()->status_sewa);
+        $this->assertSame(0, $rental->product->fresh()->stok_sewa);
+    }
+
     public function test_customer_cannot_update_rental_status(): void
     {
         $rental = $this->createRental();
