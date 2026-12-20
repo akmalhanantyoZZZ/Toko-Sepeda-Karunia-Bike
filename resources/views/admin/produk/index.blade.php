@@ -233,9 +233,11 @@
                 if (typeof data.is_active === 'boolean') {
                   toggle.setAttribute('aria-pressed', String(data.is_active));
                 }
+              } else {
+                toggle.setAttribute('aria-pressed', String(currentState));
               }
             } catch (_) {
-              // Biarkan status visual tetap responsif jika preview
+              toggle.setAttribute('aria-pressed', String(currentState));
             }
           }
         });
