@@ -90,7 +90,7 @@ globalThis.tailwind.config = {
 
   <!-- Header Sesuai Desain Stitch Pembayaran Berhasil -->
   <header class="bg-surface-card border-b border-border-orange-subtle sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-10 h-20 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-10 h-20 flex items-center justify-between gap-3">
       <a href="{{ url('/') }}" class="inline-flex items-center gap-2 font-label text-label-md text-charcoal hover:text-primary-orange transition-colors">
         <span class="material-symbols-outlined">arrow_back</span>
         <span>Kembali ke Beranda</span>
@@ -100,7 +100,7 @@ globalThis.tailwind.config = {
         <div class="w-9 h-9 rounded-full bg-light-orange-tint flex items-center justify-center">
           <span class="material-symbols-outlined text-primary-orange text-xl">pedal_bike</span>
         </div>
-        <span class="font-title text-title-md text-charcoal">Karunia Bike Purwokerto</span>
+        <span class="hidden md:inline font-title text-title-md text-charcoal">Karunia Bike Purwokerto</span>
       </a>
 
       <div class="flex items-center gap-3 shrink-0">
@@ -110,7 +110,7 @@ globalThis.tailwind.config = {
         </a>
 
         @auth
-          <div class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-border-orange-subtle bg-surface-warm">
+          <div class="hidden sm:inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-border-orange-subtle bg-surface-warm">
             <div class="w-8 h-8 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center uppercase">
               {{ mb_substr(auth()->user()->name, 0, 1) }}
             </div>
@@ -121,15 +121,15 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-10 py-12 flex items-center justify-center">
-    <section class="w-full max-w-3xl bg-surface-card rounded-xl border border-border-orange-subtle p-12 shadow-sm text-center">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-10 py-8 sm:py-12 flex items-center justify-center">
+    <section class="w-full max-w-3xl bg-surface-card rounded-xl border border-border-orange-subtle p-5 sm:p-12 shadow-sm text-center">
       <div class="w-20 h-20 rounded-full bg-status-selesai/15 text-status-selesai flex items-center justify-center mx-auto mb-5">
         <span class="material-symbols-outlined" style="font-size: 44px;">check_circle</span>
       </div>
       <h1 class="font-headline text-headline-lg text-charcoal mb-2">Pesanan Berhasil Dibuat</h1>
       <p class="font-body text-body-lg text-text-secondary mb-8">Terima kasih, pesanan kamu telah dicatat dan sedang diproses oleh tim Karunia Bike Purwokerto.</p>
 
-      <div class="bg-surface-warm rounded-xl border border-border-orange-subtle p-7 text-left space-y-3.5 mb-8">
+      <div class="bg-surface-warm rounded-xl border border-border-orange-subtle p-4 sm:p-7 text-left space-y-3.5 mb-8">
         <div class="flex justify-between items-center border-b border-border-orange-subtle pb-3.5">
           <span class="font-label text-label-md text-text-secondary">Kode Pesanan</span>
           <span class="font-mono text-title-lg text-charcoal font-semibold">{{ $order->kode_order }}</span>
@@ -152,11 +152,11 @@ globalThis.tailwind.config = {
         </div>
         <div class="flex justify-between items-center pt-3 border-t border-border-orange-subtle">
           <span class="font-title text-title-lg text-charcoal">{{ $order->status_pembayaran === 'lunas' ? 'Total Dibayar' : 'Total yang Harus Dibayar' }}</span>
-          <span class="font-headline text-headline-lg text-primary-orange tabular-nums">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</span>
+          <span class="font-headline text-headline-md sm:text-headline-lg text-primary-orange tabular-nums whitespace-nowrap">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</span>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <a href="{{ url('/cek-status') }}" class="py-4 px-6 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-lg transition-colors">
           Lihat Status Pesanan
         </a>
@@ -173,7 +173,7 @@ globalThis.tailwind.config = {
   </main>
 
   <footer class="bg-surface-card border-t border-border-orange-subtle py-6 mt-12">
-    <div class="max-w-7xl mx-auto px-10 flex items-center justify-between text-body-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-body-md">
       <p class="text-text-secondary">{{ $toko->alamat_lengkap }}<br>{{ $toko->jam_buka }}</p>
       <p class="font-label text-label-md text-primary-orange">WA Owner: {{ $toko->no_wa_admin }}</p>
     </div>

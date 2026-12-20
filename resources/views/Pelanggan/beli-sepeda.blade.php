@@ -9,7 +9,7 @@
     $kategoriLabels = \App\Models\Product::KATEGORI_SEPEDA;
   @endphp
 
-  <div class="max-w-7xl w-full mx-auto px-10 py-10">
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-10 py-10">
     <div class="mb-4">
       <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border-orange-subtle bg-surface-card hover:bg-soft-orange-bg hover:border-primary-orange text-charcoal font-label text-label-md transition-colors shadow-sm">
         <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
@@ -17,7 +17,7 @@
       </a>
     </div>
 
-    <div class="flex items-end justify-between mb-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
       <div>
         <h1 class="font-headline text-headline-lg text-charcoal">Katalog Sepeda</h1>
         <p class="font-body text-body-lg text-text-secondary mt-1">Klik &ldquo;Beli Sekarang&rdquo; untuk melihat spesifikasi lengkap dan memilih metode pembayaran.</p>
@@ -32,9 +32,13 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-12 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
+      <button type="button" onclick="const filter = document.getElementById('filter-katalog'); filter.classList.toggle('hidden'); this.setAttribute('aria-expanded', !filter.classList.contains('hidden'))" aria-controls="filter-katalog" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center gap-2 py-2.5 rounded-full border border-border-orange-subtle bg-surface-card text-charcoal font-label text-label-md">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">tune</span>
+        <span>Filter Produk</span>
+      </button>
       <!-- BAGIAN YANG DIUBAH: Filter Sidebar Dinamis -->
-      <aside class="col-span-3 bg-surface-card rounded-xl border border-border-orange-subtle p-6 shadow-sm space-y-6">
+      <aside id="filter-katalog" class="hidden lg:block lg:col-span-3 bg-surface-card rounded-xl border border-border-orange-subtle p-6 shadow-sm space-y-6">
         <div>
           <h2 class="font-title text-title-md text-charcoal mb-3">Kategori</h2>
           <div class="space-y-2.5">
@@ -80,12 +84,12 @@
       </aside>
 
       <!-- BAGIAN YANG DIUBAH: Product Grid Dinamis dari Database -->
-      <section class="col-span-9">
+      <section class="lg:col-span-9">
         <div class="flex items-center justify-between mb-4">
           <p id="filter-count" class="font-body text-body-md text-text-secondary">Menampilkan <span class="font-semibold text-charcoal">{{ $bikes->count() }}</span> sepeda</p>
         </div>
 
-        <div id="bike-grid" class="grid grid-cols-3 gap-6 items-stretch {{ $bikes->isEmpty() ? 'hidden' : '' }}">
+        <div id="bike-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch {{ $bikes->isEmpty() ? 'hidden' : '' }}">
           @foreach ($bikes as $index => $bike)
             @php
               $imgPath = $bike->primaryImage?->image_path ?? $bike->gambar;

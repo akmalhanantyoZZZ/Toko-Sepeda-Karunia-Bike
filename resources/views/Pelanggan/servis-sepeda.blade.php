@@ -3,7 +3,7 @@
 @section('title', 'Servis Sepeda — Karunia Bike Purwokerto')
 
 @section('content')
-  <div class="max-w-7xl w-full mx-auto px-10 py-10 space-y-10">
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-10 py-10 space-y-10">
     <div class="mb-4">
       <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border-orange-subtle bg-surface-card hover:bg-soft-orange-bg hover:border-primary-orange text-charcoal font-label text-label-md transition-colors shadow-sm">
         <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
@@ -16,10 +16,10 @@
       <p class="font-body text-body-lg text-text-secondary mt-1">Kirim permintaan servis, dapatkan kode SV-XXXX, dan pantau progres pengerjaan bengkel secara real-time.</p>
     </div>
 
-    <div class="grid grid-cols-12 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <!-- Form Booking Servis -->
-      <form action="{{ route('servis.store') }}" method="POST" class="col-span-7 bg-surface-card rounded-xl border border-border-orange-subtle p-8 shadow-sm space-y-5">
-        <div class="grid grid-cols-2 gap-4">
+      <form action="{{ route('servis.store') }}" method="POST" class="lg:col-span-7 bg-surface-card rounded-xl border border-border-orange-subtle p-5 sm:p-8 shadow-sm space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label class="flex flex-col gap-1.5">
             <span class="font-label text-label-md">Nama Lengkap</span>
             <input type="text" name="nama_pelanggan" value="{{ old('nama_pelanggan', auth()->user()?->name) }}" maxlength="255" autocomplete="name" required class="rounded-md border border-outline-subtle px-4 py-2.5 focus:border-primary-orange focus:ring-primary-orange">
@@ -36,7 +36,7 @@
           </label>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label class="flex flex-col gap-1.5">
             <span class="font-label text-label-md">Jenis Sepeda</span>
             <input type="text" name="jenis_sepeda" value="{{ old('jenis_sepeda') }}" maxlength="255" placeholder="Contoh: Polygon Xtrada 7" required class="rounded-md border border-outline-subtle px-4 py-2.5 focus:border-primary-orange focus:ring-primary-orange">
@@ -68,7 +68,7 @@
       </form>
 
       <!-- Alur Servis + Kartu Berhasil -->
-      <div class="col-span-5 space-y-6">
+      <div class="lg:col-span-5 space-y-6">
         <aside class="bg-light-orange-tint rounded-xl border border-border-orange-subtle p-6 space-y-3">
           <h2 class="font-title text-title-md text-charcoal">Alur Servis Karunia Bike</h2>
           <p class="font-body text-body-md text-primary-30">1. Kirim form keluhan &amp; terima kode servis (SV-XXXXX).</p>

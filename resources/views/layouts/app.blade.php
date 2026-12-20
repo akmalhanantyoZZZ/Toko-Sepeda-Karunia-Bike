@@ -104,7 +104,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-surface-warm text-charcoal font-body min-h-screen flex flex-col">
   <!-- Global Navbar -->
   <header class="bg-surface-card border-b border-border-orange-subtle sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-10 h-20 flex items-center justify-between gap-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-10 lg:px-6 xl:px-10 lg:h-20 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-6 gap-y-3 pt-3 lg:pt-0">
       <a href="{{ url('/') }}" class="flex items-center gap-3 shrink-0">
         <div class="w-10 h-10 rounded-full bg-light-orange-tint flex items-center justify-center">
           <span class="material-symbols-outlined text-primary-orange text-2xl">pedal_bike</span>
@@ -120,7 +120,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         $menuSepedaAktif = request()->is('beli-sepeda*') || ($diDetailProduk && ! ($isAksesori ?? false));
         $menuAksesoriAktif = request()->is('aksesori*', 'beli-aksesori*', 'detail-aksesori*') || ($diDetailProduk && ($isAksesori ?? false));
       @endphp
-      <nav class="flex items-center gap-7" aria-label="Menu utama">
+      <nav class="order-last lg:order-none w-full lg:w-auto flex items-center gap-5 xl:gap-7 overflow-x-auto lg:overflow-visible whitespace-nowrap pb-3 lg:pb-0" aria-label="Menu utama">
         <a href="{{ url('/') }}" class="font-label text-label-md {{ request()->is('/') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Beranda</a>
         <a href="{{ url('/beli-sepeda') }}" class="font-label text-label-md {{ $menuSepedaAktif ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Beli Sepeda</a>
         <a href="{{ url('/servis') }}" class="font-label text-label-md {{ request()->is('servis*') ? 'text-primary-orange border-b-2 border-primary-orange py-1' : 'text-charcoal hover:text-primary-orange transition-colors' }}">Servis</a>
@@ -149,7 +149,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <details id="menu-akun" class="relative">
             <summary class="flex cursor-pointer list-none items-center gap-3 rounded-full border px-3 py-1.5 font-label text-label-md text-charcoal transition-colors hover:border-primary-orange [&::-webkit-details-marker]:hidden {{ request()->routeIs('akun.*') ? 'border-primary-orange bg-light-orange-tint' : 'border-border-orange-subtle bg-surface-warm' }}">
               <img src="{{ asset('images/admin-produk/profile-photo.png') }}" alt="" class="h-7 w-7 rounded-full object-cover">
-              <span>{{ auth()->user()->name }}</span>
+              <span class="hidden sm:inline">{{ auth()->user()->name }}</span>
               <span class="material-symbols-outlined text-base" aria-hidden="true">keyboard_arrow_down</span>
             </summary>
             <div class="absolute right-0 z-50 mt-3 w-64 divide-y divide-outline-subtle rounded-lg border border-outline-subtle bg-surface-card py-2 shadow-lg">
@@ -179,7 +179,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </main>
 
   <footer class="bg-surface-card border-t border-border-orange-subtle py-6">
-    <div class="max-w-7xl mx-auto px-10 flex items-center justify-between text-body-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-body-md">
       <p class="text-text-secondary">{{ $toko->alamat_lengkap }}<br>{{ $toko->jam_buka }}</p>
       <p class="font-label text-label-md text-primary-orange">WA Owner: {{ $toko->no_wa_admin }}</p>
     </div>

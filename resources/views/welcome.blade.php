@@ -4,13 +4,13 @@
 
 @section('content')
     <!-- Hero Section -->
-    <section class="max-w-7xl mx-auto px-10 pt-12 pb-10 grid grid-cols-12 gap-10 items-center">
-      <div class="col-span-6">
+    <section class="max-w-7xl mx-auto px-4 sm:px-10 pt-12 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6">
         <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-highlight text-primary-30 font-label text-label-sm mb-5">
           <span class="w-2 h-2 rounded-full bg-primary-orange"></span>
           Belanja &amp; Pembayaran Langsung di Website
         </span>
-        <h1 class="font-display text-display-lg text-charcoal text-balance mb-4">
+        <h1 class="font-display text-headline-lg sm:text-display-lg text-charcoal text-balance mb-4">
           Sepeda siap gowes, sewa harian, dan bengkel tepercaya.
         </h1>
         <p class="font-body text-body-lg text-text-secondary mb-8 max-w-lg">
@@ -30,16 +30,16 @@
         </div>
       </div>
 
-      <div class="col-span-6">
+      <div class="lg:col-span-6">
         <div class="rounded-lg overflow-hidden shadow-md border border-border-orange-subtle bg-surface-card">
-          <img src="{{ asset('images/beranda-hero.jpg') }}" alt="Interior toko sepeda Karunia Bike Purwokerto" class="w-full h-[360px] object-cover">
+          <img src="{{ asset('images/beranda-hero.jpg') }}" alt="Interior toko sepeda Karunia Bike Purwokerto" class="w-full h-56 sm:h-[360px] object-cover">
         </div>
       </div>
     </section>
 
     <!-- 4 Small Feature Cards -->
-    <section class="max-w-7xl mx-auto px-10 pb-12">
-      <div class="grid grid-cols-4 gap-5 items-stretch">
+    <section class="max-w-7xl mx-auto px-4 sm:px-10 pb-12">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
         <a href="{{ url('/beli-sepeda') }}" class="bg-surface-card rounded-lg border border-border-orange-subtle hover:border-primary-orange p-5 shadow-sm flex items-start gap-4 transition-colors">
           <div class="w-10 h-10 rounded-md bg-light-orange-tint text-primary-orange flex items-center justify-center shrink-0">
             <span class="material-symbols-outlined">pedal_bike</span>
@@ -83,8 +83,8 @@
     </section>
 
     <!-- Alur Layanan Karunia Bike -->
-    <section class="max-w-7xl mx-auto px-10 pb-14">
-      <div class="bg-surface-card rounded-xl border border-border-orange-subtle p-8 shadow-sm">
+    <section class="max-w-7xl mx-auto px-4 sm:px-10 pb-14">
+      <div class="bg-surface-card rounded-xl border border-border-orange-subtle p-5 sm:p-8 shadow-sm">
         <span class="font-label text-label-sm text-text-secondary uppercase tracking-wide block mb-1">ALUR LAYANAN</span>
         <h2 class="font-headline text-headline-lg text-charcoal mb-2">Alur Layanan Karunia Bike</h2>
         <p class="font-body text-body-md text-text-secondary mb-8 max-w-xl">Tahapan singkat dan terstruktur untuk memudahkan pelanggan dalam mengakses keempat layanan utama kami.</p>
@@ -101,7 +101,7 @@
         </div>
 
         <!-- 2x2 Grid -->
-        <div class="grid grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div class="p-6 rounded-lg bg-surface-warm border border-border-orange-subtle flex items-center justify-between">
             <div>
               <h3 class="font-title text-title-md text-charcoal mb-1">Beli Sepeda</h3>
@@ -138,8 +138,8 @@
     </section>
 
     <!-- Katalog Sepeda Dinamis -->
-    <section id="katalog" class="max-w-7xl mx-auto px-10 pb-14">
-      <div class="flex items-end justify-between mb-6">
+    <section id="katalog" class="max-w-7xl mx-auto px-4 sm:px-10 pb-14">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <h2 class="font-headline text-headline-lg text-charcoal">Katalog Sepeda &amp; Aksesori</h2>
           <p class="font-body text-body-md text-text-secondary mt-1">Klik &ldquo;Beli Sekarang&rdquo; untuk melihat detail dan memilih metode pembayaran di website kami.</p>
@@ -162,7 +162,7 @@
           <p class="font-body text-body-md text-text-secondary">Tambahkan unit sepeda melalui Panel Admin agar tampil di katalog beranda.</p>
         </div>
       @else
-        <div class="grid grid-cols-3 gap-6 items-stretch">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           @foreach ($featuredBikes as $bike)
             @php
               $imgPath = $bike->primaryImage?->image_path ?? $bike->gambar;

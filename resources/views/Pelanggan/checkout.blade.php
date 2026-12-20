@@ -88,7 +88,7 @@ globalThis.tailwind.config = {
 
   <!-- Header Sesuai Desain Stitch Checkout -->
   <header class="bg-surface-card border-b border-outline-subtle sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-10 h-20 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-10 h-20 flex items-center justify-between gap-3">
       <a href="{{ route('keranjang.index') }}" class="inline-flex items-center gap-2 font-label text-label-md text-charcoal hover:text-light-primary transition-colors">
         <span class="material-symbols-outlined">arrow_back</span>
         <span>Kembali ke Keranjang</span>
@@ -98,7 +98,7 @@ globalThis.tailwind.config = {
         <div class="w-9 h-9 rounded-full bg-light-orange-tint flex items-center justify-center">
           <span class="material-symbols-outlined text-primary-orange text-xl">pedal_bike</span>
         </div>
-        <span class="font-title text-title-md text-charcoal">Karunia Bike Purwokerto</span>
+        <span class="hidden md:inline font-title text-title-md text-charcoal">Karunia Bike Purwokerto</span>
       </a>
 
       <div class="flex items-center gap-3 shrink-0">
@@ -108,7 +108,7 @@ globalThis.tailwind.config = {
         </a>
 
         @auth
-          <div class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-border-orange-subtle bg-surface-warm">
+          <div class="hidden sm:inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-border-orange-subtle bg-surface-warm">
             <div class="w-8 h-8 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center uppercase">
               {{ mb_substr(auth()->user()->name, 0, 1) }}
             </div>
@@ -119,7 +119,7 @@ globalThis.tailwind.config = {
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-10 py-10">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-10 py-8 sm:py-10">
     <h1 class="font-headline text-headline-lg text-charcoal mb-8">Checkout Pesanan</h1>
 
     @if (session('error'))
@@ -141,11 +141,11 @@ globalThis.tailwind.config = {
 
     <form id="checkout-form" action="{{ route('keranjang.checkout') }}" method="POST" onsubmit="return validateCheckoutForm()">
       @csrf
-      <div class="grid grid-cols-12 gap-8 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Left Form -->
-        <section class="col-span-7 bg-surface-card rounded-lg border border-outline-subtle p-8 shadow-sm space-y-6">
+        <section class="lg:col-span-7 bg-surface-card rounded-lg border border-outline-subtle p-5 sm:p-8 shadow-sm space-y-6">
           <h2 class="font-title text-title-lg text-charcoal">Data Pemesan</h2>
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label class="flex flex-col gap-1.5">
               <span class="font-label text-label-md text-charcoal">Nama Lengkap</span>
               <input type="text" value="{{ auth()->user()->name }}" readonly class="rounded-md border border-outline-subtle bg-light-surface px-4 py-2.5 text-body-lg text-text-secondary cursor-not-allowed">
@@ -164,7 +164,7 @@ globalThis.tailwind.config = {
 
           <div class="pt-4 border-t border-outline-subtle">
             <h2 class="font-title text-title-lg text-charcoal mb-3">Metode Pengambilan / Pengiriman</h2>
-            <div class="grid grid-cols-2 gap-4 mb-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
               <label id="delivery-pickup-card" class="flex items-start gap-3 p-4 rounded-md border border-outline-subtle bg-surface-card cursor-pointer transition-colors">
                 <input type="radio" name="delivery" value="pickup" {{ $defaultDelivery === 'pickup' ? 'checked' : '' }} onchange="updateDeliveryMode()" class="mt-1 text-primary-orange focus:ring-primary-orange">
                 <div>
@@ -184,7 +184,7 @@ globalThis.tailwind.config = {
             <div id="shipping-details-section">
               <div class="mb-5">
                 <span class="font-label text-label-md text-charcoal block mb-2.5">Pilih Kurir Pengiriman</span>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <label data-courier-card class="flex items-center gap-2.5 p-3.5 rounded-md border-2 border-primary-orange bg-light-orange-tint cursor-pointer transition-colors">
                     <input type="radio" name="courier" value="kurir_toko" data-label="Kurir Toko" data-fee="15000" {{ $defaultCourier === 'kurir_toko' ? 'checked' : '' }} onchange="updateCourier()" class="text-primary-orange focus:ring-primary-orange shrink-0">
                     <div class="min-w-0">
@@ -219,7 +219,7 @@ globalThis.tailwind.config = {
               </div>
 
               <div class="space-y-4">
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label class="flex flex-col gap-1.5">
                     <span class="font-label text-label-md text-charcoal">Kota / Kabupaten</span>
                     <input id="input-city" name="kota" type="text" value="{{ old('kota', 'Kab. Banyumas (Purwokerto)') }}" placeholder="Contoh: Kab. Banyumas / Kota Bandung" class="rounded-md border border-outline-subtle bg-surface-card px-4 py-2.5 text-body-lg text-charcoal focus:border-primary-orange focus:ring-primary-orange">
@@ -240,7 +240,7 @@ globalThis.tailwind.config = {
             <!-- Metode Pembayaran -->
             <div class="pt-5 mt-5 border-t border-outline-subtle">
               <span class="font-label text-label-md text-charcoal block mb-2.5">Metode Pembayaran <span class="text-status-dibatalkan">*</span></span>
-              <div class="grid grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label data-payment-card class="flex items-center gap-2.5 p-3.5 rounded-md border-2 border-primary-orange bg-light-orange-tint cursor-pointer transition-colors">
                   <input type="radio" name="metode_pembayaran" value="QRIS" {{ $defaultPayment === 'QRIS' ? 'checked' : '' }} onchange="updatePaymentCard()" class="text-primary-orange focus:ring-primary-orange shrink-0">
                   <div>
@@ -277,7 +277,7 @@ globalThis.tailwind.config = {
         </section>
 
         <!-- Right Sticky Summary -->
-        <aside class="col-span-5 bg-surface-card rounded-lg border border-outline-subtle p-8 shadow-sm sticky top-28">
+        <aside class="lg:col-span-5 bg-surface-card rounded-lg border border-outline-subtle p-5 sm:p-8 shadow-sm lg:sticky lg:top-28">
           <h2 class="font-title text-title-lg text-charcoal mb-4">Ringkasan Pesanan</h2>
           <div id="checkout-items" class="space-y-3 border-b border-outline-subtle pb-4 mb-4">
             @foreach ($cart as $id => $item)
