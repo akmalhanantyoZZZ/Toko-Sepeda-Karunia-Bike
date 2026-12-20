@@ -6,10 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Rental;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 
 class PesananSewaController extends Controller
 {
@@ -40,77 +39,20 @@ class PesananSewaController extends Controller
         ]);
     }
 
-    public function show(Request $request, string $kode = 'SW-0012')
+    public function show(string $kode): View
     {
-        $cleanKode = $kode ?: 'SW-0012';
+        $rental = Rental::query()->with(['user', 'product'])->where('kode_sewa', $kode)->firstOrFail();
 
         $sewa = [
-            'kode' => $cleanKode,
-            'pelanggan' => 'Alin',
-            'no_whatsapp' => '0812-3456-7890',
-            'sepeda' => 'Polygon Xtrada 7',
-            'jadwal_sewa' => '5 – 8 Des 2026 (3 hari)',
-            'total' => 150000,
-            'status_sewa' => session('sewa_status_'.$cleanKode, 'Menunggu Konfirmasi'),
-            'catatan_admin' => session('sewa_catatan_'.$cleanKode, ''),
+            'kode' => $rental->kode_sewa,
+            'pelanggan' => $rental->user->name,
+            'no_whatsapp' => $rental->no_wa,
+            'sepeda' => $rental->product->nama_produk,
+            'jadwal_sewa' => $rental->jadwal(),
+            'total' => $rental->total_harga,
+            'status_sewa' => Rental::LABEL_STATUS[$rental->status_sewa],
+            'catatan_admin' => (string) session('sewa_catatan_'.$rental->kode_sewa, ''),
         ];
-
-        if (Schema::hasTable('rentals')) {
-            $row = DB::table('rentals')
-                ->where('kode_sewa', $cleanKode)
-                ->orWhere('id', $cleanKode)
-                ->first();
-
-            if ($row) {
-                $sewa['kode'] = $row->kode_sewa ?? $sewa['kode'];
-
-                if (Schema::hasTable('users') && isset($row->user_id)) {
-                    $usr = DB::table('users')->where('id', $row->user_id)->first();
-                    if ($usr && ! empty($usr->name)) {
-                        $sewa['pelanggan'] = $usr->name;
-                    }
-                    if ($usr && ! empty($usr->no_wa ?? $usr->no_whatsapp ?? $usr->telepon ?? null)) {
-                        $sewa['no_whatsapp'] = $usr->no_wa ?? $usr->no_whatsapp ?? $usr->telepon;
-                    }
-                }
-
-                if (Schema::hasTable('products') && isset($row->product_id)) {
-                    $prod = DB::table('products')->where('id', $row->product_id)->first();
-                    if ($prod && ! empty($prod->nama_produk)) {
-                        $sewa['sepeda'] = $prod->nama_produk;
-                    }
-                }
-
-                if (! empty($row->no_wa)) {
-                    $sewa['no_whatsapp'] = $row->no_wa;
-                }
-
-                if (! empty($row->tanggal_mulai)) {
-                    $days = max(1, (int) ($row->durasi_hari ?? 1));
-                    $start = Carbon::parse($row->tanggal_mulai);
-                    $end = $start->copy()->addDays($days);
-                    $sewa['jadwal_sewa'] = $start->translatedFormat('j M').' – '.$end->translatedFormat('j M Y')." ({$days} hari)";
-                }
-
-                if (isset($row->total_harga) && (int) $row->total_harga > 0) {
-                    $sewa['total'] = (int) $row->total_harga;
-                } elseif (isset($row->total) && (int) $row->total > 0) {
-                    $sewa['total'] = (int) $row->total;
-                }
-
-                $rawStatus = strtolower((string) ($row->status_sewa ?? $row->status ?? 'menunggu_konfirmasi'));
-                $mappedStatus = match ($rawStatus) {
-                    'siap_diambil', 'dikonfirmasi', 'konfirmasi' => 'Dikonfirmasi',
-                    'sedang_disewa', 'disewa', 'berjalan' => 'Sedang Disewa',
-                    'selesai', 'kembali' => 'Selesai',
-                    'dibatalkan' => 'Dibatalkan',
-                    default => 'Menunggu Konfirmasi',
-                };
-
-                $sewa['status_sewa'] = $mappedStatus;
-                $sewa['catatan_admin'] = session('sewa_catatan_'.$sewa['kode'], (string) ($row->catatan_admin ?? ''));
-            }
-        }
 
         $waNumber = preg_replace('/\D+/', '', $sewa['no_whatsapp']);
         if (str_starts_with($waNumber, '0')) {
@@ -140,49 +82,20 @@ class PesananSewaController extends Controller
         return view('admin.pesanan-sewa.show', compact('sewa', 'waUrl', 'langkahAksi'));
     }
 
-    public function updateStatus(Request $request, string $kode)
+    public function updateStatus(Request $request, string $kode): RedirectResponse
     {
         $validated = $request->validate([
-            'status_sewa' => ['required', 'string', 'max:100'],
+            'status_sewa' => ['required', Rule::in(Rental::LABEL_STATUS)],
             'catatan_admin' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $cleanKode = $kode ?: 'SW-0012';
-        $catatan = trim((string) ($validated['catatan_admin'] ?? ''));
+        $rental = Rental::query()->where('kode_sewa', $kode)->firstOrFail();
+        $rental->update(['status_sewa' => array_search($validated['status_sewa'], Rental::LABEL_STATUS, true)]);
 
-        session([
-            'sewa_status_'.$cleanKode => $validated['status_sewa'],
-            'sewa_catatan_'.$cleanKode => $catatan,
-        ]);
-
-        if (Schema::hasTable('rentals')) {
-            $query = DB::table('rentals')->where('kode_sewa', $cleanKode);
-            if ($query->exists()) {
-                $dbStatus = match ($validated['status_sewa']) {
-                    'Dikonfirmasi' => 'siap_diambil',
-                    'Sedang Disewa' => 'sedang_disewa',
-                    'Selesai' => 'selesai',
-                    'Dibatalkan' => 'dibatalkan',
-                    default => 'menunggu_bayar',
-                };
-
-                $updateData = [];
-                if (Schema::hasColumn('rentals', 'status_sewa')) {
-                    $updateData['status_sewa'] = $dbStatus;
-                } elseif (Schema::hasColumn('rentals', 'status')) {
-                    $updateData['status'] = $dbStatus;
-                }
-                if (Schema::hasColumn('rentals', 'catatan_admin')) {
-                    $updateData['catatan_admin'] = $catatan;
-                }
-                if (! empty($updateData)) {
-                    $query->update($updateData);
-                }
-            }
-        }
+        session(['sewa_catatan_'.$rental->kode_sewa => trim((string) ($validated['catatan_admin'] ?? ''))]);
 
         return redirect()
-            ->route('admin.pesanan-sewa.show', ['kode' => $cleanKode])
+            ->route('admin.pesanan-sewa.show', ['kode' => $rental->kode_sewa])
             ->with('success', 'Status sewa dan catatan admin berhasil disimpan.');
     }
 }

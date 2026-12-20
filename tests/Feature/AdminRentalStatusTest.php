@@ -90,6 +90,16 @@ class AdminRentalStatusTest extends TestCase
             ->assertDontSee('SW-TES02');
     }
 
+    public function test_unknown_rental_code_is_not_found(): void
+    {
+        $this->actingAs($this->createUser('admin'))
+            ->get(route('admin.pesanan-sewa.show', 'NGAWUR-99'))
+            ->assertNotFound();
+
+        $this->put(route('admin.pesanan-sewa.update-status', 'NGAWUR-99'), ['status_sewa' => 'Selesai'])
+            ->assertNotFound();
+    }
+
     public function test_customer_cannot_update_rental_status(): void
     {
         $rental = $this->createRental();

@@ -118,7 +118,7 @@
                     <div>
                         <p class="px-3 mb-2 text-[11px] font-bold tracking-wider uppercase text-[var(--text-muted)]">SISTEM</p>
                         <nav class="space-y-1">
-                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
+                            <a href="{{ route('admin.pengaturan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors nav-item-idle">
                                 <span class="material-symbols-outlined text-[20px]">settings</span>
                                 <span>Pengaturan</span>
                             </a>
@@ -148,7 +148,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="flex items-center gap-3.5">
-                        <a href="{{ route('admin.dashboard') }}" aria-label="Kembali ke Dashboard" class="w-9 h-9 rounded-full bg-[var(--bg-warm-subtle)] border border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] flex items-center justify-center transition-colors shrink-0">
+                        <a href="{{ route('admin.pesanan-sewa.index') }}" aria-label="Kembali ke daftar pesanan sewa" class="w-9 h-9 rounded-full bg-[var(--bg-warm-subtle)] border border-[var(--border-warm)] hover:border-[var(--accent-terracotta)] text-[var(--accent-terracotta)] flex items-center justify-center transition-colors shrink-0">
                             <span class="material-symbols-outlined text-[18px]">arrow_back</span>
                         </a>
                         <h1 class="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">Detail Sewa {{ $sewa['kode'] }}</h1>
