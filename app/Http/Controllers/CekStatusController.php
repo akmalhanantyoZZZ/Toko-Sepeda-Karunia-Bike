@@ -21,12 +21,12 @@ class CekStatusController extends Controller
         $kode = $isSearch
             ? strtoupper(trim($validated['kode']))
             : (is_string($queryKode) ? strtoupper(trim($queryKode)) : '');
-        $noWa = $validated['no_wa'] ?? '';
+        $noWa = $validated['no_wa'] ?? Auth::user()?->no_wa ?? '';
         $tipe = null;
         $hasil = null;
         $notFound = false;
 
-        if ($isSearch && $kode !== '') {
+        if (($isSearch || Auth::check()) && $kode !== '') {
             if (str_starts_with($kode, 'BL-')) {
                 $hasil = Order::with(['items.product', 'user'])->where('kode_order', $kode)->first();
                 $tipe = $hasil ? 'order' : null;
@@ -49,13 +49,17 @@ class CekStatusController extends Controller
                 }
             }
 
-            if ($hasil && ! $this->phoneNumbersMatch($hasil->no_wa, $noWa)) {
+            // Transaksi milik akun yang sedang login bisa dibuka langsung dari riwayat tanpa mengetik nomor WA.
+            $bolehDilihat = $hasil && ($isSearch
+                ? $this->phoneNumbersMatch($hasil->no_wa, $noWa)
+                : $hasil->user_id === Auth::id());
+
+            if (! $bolehDilihat) {
                 $hasil = null;
                 $tipe = null;
-            }
-
-            if (! $hasil) {
-                $notFound = true;
+                $notFound = $isSearch;
+            } elseif (! $isSearch) {
+                $noWa = $hasil->no_wa;
             }
         }
 
