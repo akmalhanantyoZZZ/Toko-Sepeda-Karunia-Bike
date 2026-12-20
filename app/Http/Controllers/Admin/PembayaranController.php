@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Rental;
+use App\Models\Service;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -58,13 +59,21 @@ class PembayaranController extends Controller
         ]);
 
         $transaksi = Order::query()->where('kode_order', $kode)->first()
-            ?? Rental::query()->where('kode_sewa', $kode)->firstOrFail();
+            ?? Rental::query()->where('kode_sewa', $kode)->first()
+            ?? Service::query()->where('kode_servis', $kode)->firstOrFail();
 
         $status = $validated['status_pembayaran'];
+        $statusTersimpan = $status;
 
-        if ($transaksi->status_pembayaran !== $status) {
+        if ($transaksi instanceof Service) {
+            // Servis dibayar di toko setelah selesai, jadi tidak punya status kedaluwarsa.
+            abort_if($status === 'kedaluwarsa', 422);
+            $statusTersimpan = $status === 'lunas' ? 'lunas_di_toko' : 'belum_lunas';
+        }
+
+        if ($transaksi->status_pembayaran !== $statusTersimpan) {
             $transaksi->update([
-                'status_pembayaran' => $status,
+                'status_pembayaran' => $statusTersimpan,
                 'waktu_bayar' => $status === 'lunas' ? now() : null,
             ]);
         }
@@ -106,14 +115,14 @@ class PembayaranController extends Controller
     }
 
     /**
-     * Gabungan pembayaran dari pesanan beli dan sewa.
+     * Gabungan pembayaran dari pesanan beli, sewa, dan servis.
      */
     private function transaksi(): Builder
     {
         $pembelian = $this->pembayaranDari('orders', 'kode_order', 'Beli Sepeda & Aksesori');
         $penyewaan = $this->pembayaranDari('rentals', 'kode_sewa', 'Sewa Sepeda');
 
-        return DB::query()->fromSub($pembelian->unionAll($penyewaan), 'transaksi');
+        return DB::query()->fromSub($pembelian->unionAll($penyewaan)->unionAll($this->pembayaranServis()), 'transaksi');
     }
 
     private function transaksiTerbaru(): Builder
@@ -134,6 +143,22 @@ class PembayaranController extends Controller
             ])
             ->selectRaw('? as layanan', [$layanan])
             ->selectRaw("COALESCE({$tabel}.waktu_bayar, {$tabel}.created_at) as waktu");
+    }
+
+    /**
+     * Servis baru ikut dihitung setelah admin mengisi biayanya.
+     */
+    private function pembayaranServis(): Builder
+    {
+        return DB::table('services')
+            ->where('estimasi_biaya', '>', 0)
+            ->where('status_servis', '!=', 'dibatalkan')
+            ->select(['kode_servis as kode', 'nama_pelanggan as pelanggan'])
+            ->selectRaw("'Bayar di Toko' as metode_pembayaran")
+            ->addSelect('estimasi_biaya as jumlah')
+            ->selectRaw("CASE WHEN status_pembayaran = 'lunas_di_toko' THEN 'lunas' ELSE 'menunggu' END as status_pembayaran")
+            ->selectRaw('? as layanan', ['Servis Sepeda'])
+            ->selectRaw('COALESCE(waktu_bayar, created_at) as waktu');
     }
 
     private function waktuToko(string $waktu): Carbon

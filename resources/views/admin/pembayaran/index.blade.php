@@ -94,14 +94,16 @@
                     aria-label="Tandai {{ $item->kode }} lunas"
                     onclick="return confirm('Uang untuk {{ $item->kode }} sudah diterima?');"
                   >Tandai Lunas</button>
-                  <button
-                    class="payment-action"
-                    type="submit"
-                    name="status_pembayaran"
-                    value="kedaluwarsa"
-                    aria-label="Tandai {{ $item->kode }} kedaluwarsa"
-                    onclick="return confirm('Tandai pembayaran {{ $item->kode }} kedaluwarsa?');"
-                  >Kedaluwarsa</button>
+                  @if ($item->layanan !== 'Servis Sepeda')
+                    <button
+                      class="payment-action"
+                      type="submit"
+                      name="status_pembayaran"
+                      value="kedaluwarsa"
+                      aria-label="Tandai {{ $item->kode }} kedaluwarsa"
+                      onclick="return confirm('Tandai pembayaran {{ $item->kode }} kedaluwarsa?');"
+                    >Kedaluwarsa</button>
+                  @endif
                 @else
                   <button
                     class="payment-action"

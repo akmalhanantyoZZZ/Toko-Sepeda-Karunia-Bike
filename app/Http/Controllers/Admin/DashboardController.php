@@ -163,7 +163,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Pembayaran beli dan sewa yang sudah lunas, dijumlahkan per tanggal.
+     * Pembayaran beli, sewa, dan servis yang sudah lunas, dijumlahkan per tanggal.
      *
      * @return Collection<string, int>
      */
@@ -172,9 +172,13 @@ class DashboardController extends Controller
         $lunas = fn (string $tabel): Builder => DB::table($tabel)
             ->where('status_pembayaran', 'lunas')
             ->selectRaw('total_harga, COALESCE(waktu_bayar, created_at) as waktu');
+        $servisLunas = DB::table('services')
+            ->where('status_pembayaran', 'lunas_di_toko')
+            ->where('status_servis', '!=', 'dibatalkan')
+            ->selectRaw('estimasi_biaya as total_harga, COALESCE(waktu_bayar, created_at) as waktu');
 
         return DB::query()
-            ->fromSub($lunas('orders')->unionAll($lunas('rentals')), 'pembayaran')
+            ->fromSub($lunas('orders')->unionAll($lunas('rentals'))->unionAll($servisLunas), 'pembayaran')
             ->where('waktu', '>=', $sejak->toDateTimeString())
             ->get()
             ->groupBy(fn (object $baris): string => Carbon::parse($baris->waktu)->toDateString())
