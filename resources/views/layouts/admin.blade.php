@@ -22,7 +22,7 @@
           @yield('header-actions')
           <div class="admin-profile">
             <img class="admin-profile__image" src="{{ asset('images/admin-produk/profile-photo.png') }}" alt="">
-            <span>Hendra Wijaya</span>
+            <span>{{ auth()->user()->name }}</span>
           </div>
         </div>
       </header>

@@ -48,6 +48,15 @@ class AdminPurchaseOrderTest extends TestCase
             ->assertSee('Belum ada pesanan beli.');
     }
 
+    public function test_admin_header_shows_the_signed_in_admin(): void
+    {
+        $this->actingAs($this->createUser('Sari Admin', 'admin'))
+            ->get(route('admin.pesanan-beli.index'))
+            ->assertOk()
+            ->assertSee('Sari Admin')
+            ->assertDontSee('Hendra Wijaya');
+    }
+
     public function test_order_detail_shows_the_stored_order(): void
     {
         $this->createOrder('BL-ASLI1', 'Budi Santoso');
