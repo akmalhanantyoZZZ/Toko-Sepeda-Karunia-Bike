@@ -146,18 +146,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </a>
           @endif
 
-          <div class="inline-flex items-center gap-2 pl-2 pr-3 py-1 rounded-full border border-border-orange-subtle bg-surface-warm">
-            <div class="w-8 h-8 rounded-full bg-primary-orange text-surface-card font-label text-label-sm flex items-center justify-center uppercase">
-              {{ mb_substr(auth()->user()->name, 0, 1) }}
+          <details id="menu-akun" class="relative">
+            <summary class="flex cursor-pointer list-none items-center gap-3 rounded-full border px-3 py-1.5 font-label text-label-md text-charcoal transition-colors hover:border-primary-orange [&::-webkit-details-marker]:hidden {{ request()->routeIs('akun.*') ? 'border-primary-orange bg-light-orange-tint' : 'border-border-orange-subtle bg-surface-warm' }}">
+              <img src="{{ asset('images/admin-produk/profile-photo.png') }}" alt="" class="h-7 w-7 rounded-full object-cover">
+              <span>{{ auth()->user()->name }}</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">keyboard_arrow_down</span>
+            </summary>
+            <div class="absolute right-0 z-50 mt-3 w-64 divide-y divide-outline-subtle rounded-lg border border-outline-subtle bg-surface-card py-2 shadow-lg">
+              <div class="px-4 py-3">
+                <p class="break-words font-label text-label-md text-charcoal">{{ auth()->user()->name }}</p>
+                <p class="break-words font-body text-body-md text-text-secondary">{{ auth()->user()->email }}</p>
+              </div>
+              <a href="{{ route('akun.index') }}" class="block px-4 py-2.5 font-body text-body-md text-charcoal transition-colors hover:bg-surface-warm">Riwayat Saya</a>
+              <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="block w-full px-4 py-2.5 text-left font-label text-label-md text-status-dibatalkan transition-colors hover:bg-surface-warm">Keluar</button>
+              </form>
             </div>
-            <span class="font-label text-label-md text-charcoal">{{ auth()->user()->name }}</span>
-            <form action="{{ route('logout') }}" method="POST" class="inline">
-              @csrf
-              <button type="submit" title="Keluar" class="ml-1 text-text-secondary hover:text-status-dibatalkan flex items-center">
-                <span class="material-symbols-outlined text-base">logout</span>
-              </button>
-            </form>
-          </div>
+          </details>
         @else
           <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-md transition-colors shadow-sm">
             <span class="material-symbols-outlined text-base">login</span>
@@ -178,5 +184,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <p class="font-label text-label-md text-primary-orange">WA Owner: {{ $toko->no_wa_admin }}</p>
     </div>
   </footer>
+
+  <script>
+    // Menu akun ditutup saat klik di luar menu atau menekan Esc.
+    const menuAkun = document.getElementById('menu-akun');
+    document.addEventListener('click', event => {
+      if (menuAkun && !menuAkun.contains(event.target)) menuAkun.open = false;
+    });
+    document.addEventListener('keydown', event => {
+      if (menuAkun && event.key === 'Escape') menuAkun.open = false;
+    });
+  </script>
 </body>
 </html>

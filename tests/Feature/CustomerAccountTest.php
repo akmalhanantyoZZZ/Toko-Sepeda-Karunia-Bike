@@ -44,6 +44,15 @@ class CustomerAccountTest extends TestCase
             ->assertDontSee(['BL-TES-B', 'SW-TES-B', 'SV-TES-B']);
     }
 
+    public function test_account_menu_links_to_the_history_and_logout(): void
+    {
+        $this->get(route('beranda'))->assertOk()->assertDontSee('Riwayat Saya');
+
+        $this->actingAs($this->customer)
+            ->get(route('beranda'))
+            ->assertSee(['href="'.route('akun.index').'"', 'Riwayat Saya', 'action="'.route('logout').'"', 'Keluar'], false);
+    }
+
     public function test_account_page_says_so_when_there_is_no_history(): void
     {
         $this->actingAs($this->customer)
