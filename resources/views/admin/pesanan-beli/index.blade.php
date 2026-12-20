@@ -59,7 +59,7 @@
           <tr>
             <td class="payment-code">{{ $item->kode_order }}</td>
             <td>{{ $item->user->name }}</td>
-            <td>{{ $item->items->map(fn ($barang) => $barang->product->nama_produk.' (x'.$barang->qty.')')->implode(', ') ?: '-' }}</td>
+            <td style="min-width:140px;white-space:normal">{{ $item->items->map(fn ($barang) => $barang->product->nama_produk.' (x'.$barang->qty.')')->implode(', ') ?: '-' }}</td>
             <td class="admin-product-price">Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>
             <td>
               <span class="payment-status payment-status--{{ $item->status_pembayaran }}">{{ ['lunas' => 'Lunas', 'menunggu' => 'Belum Bayar', 'kedaluwarsa' => 'Kedaluwarsa'][$item->status_pembayaran] }}</span>
