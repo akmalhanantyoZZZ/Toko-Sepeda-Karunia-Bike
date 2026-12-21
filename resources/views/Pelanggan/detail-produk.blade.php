@@ -157,7 +157,7 @@
             <span>Tanya via WhatsApp mengenai {{ $topikWa }}</span>
           </a>
           @if ($product->is_sewa && $product->stok_sewa > 0)
-            <a href="{{ route('sewa.index') }}" class="inline-flex items-center gap-2 font-label text-label-md text-primary-orange hover:underline">
+            <a href="{{ route('sewa.index', ['produk' => $product->id]) }}" class="inline-flex items-center gap-2 font-label text-label-md text-primary-orange hover:underline">
               <span class="material-symbols-outlined text-xl" aria-hidden="true">calendar_month</span>
               <span>Sewa Rp {{ number_format($product->harga_sewa_per_hari, 0, ',', '.') }}/hari</span>
             </a>

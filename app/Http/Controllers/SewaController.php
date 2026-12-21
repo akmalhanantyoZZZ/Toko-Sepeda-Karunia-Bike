@@ -41,7 +41,7 @@ class SewaController extends Controller
         $validated = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
             'nama_lengkap' => ['required', 'string', 'max:255', Rule::in([Auth::user()->name])],
-            'no_wa' => ['required', 'string', 'max:20'],
+            'no_wa' => ['required', 'string', 'max:20', 'regex:'.User::POLA_NO_WA],
             'tanggal_mulai' => ['required', 'date', 'after_or_equal:today'],
             'durasi_hari' => ['required', 'integer', 'min:1', 'max:30'],
             'metode_pembayaran' => ['required', 'in:QRIS,Transfer Bank BCA,Bayar di Toko'],
@@ -49,6 +49,7 @@ class SewaController extends Controller
             'product_id.required' => 'Silakan pilih unit sepeda yang tersedia.',
             'nama_lengkap.in' => 'Nama pemesan harus sesuai dengan nama akun Anda.',
             'no_wa.required' => 'Nomor WhatsApp wajib diisi untuk konfirmasi sewa.',
+            'no_wa.regex' => 'Nomor WhatsApp belum benar. Contoh: 0812-3456-7890.',
             'tanggal_mulai.required' => 'Tanggal mulai sewa wajib diisi.',
             'tanggal_mulai.after_or_equal' => 'Tanggal mulai sewa minimal hari ini.',
             'durasi_hari.min' => 'Durasi sewa minimal 1 hari.',

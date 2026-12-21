@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -25,20 +26,21 @@ class ServisController extends Controller
     {
         $validated = $request->validate([
             'nama_pelanggan' => ['required', 'string', 'max:255'],
-            'no_wa' => ['required', 'string', 'max:20'],
+            'no_wa' => ['required', 'string', 'max:20', 'regex:'.User::POLA_NO_WA],
             'jenis_sepeda' => ['required', 'string', 'max:255'],
             'tanggal_booking' => ['required', 'date', 'after_or_equal:today'],
             'keluhan' => ['required', 'string', 'max:2000'],
         ], [
             'nama_pelanggan.required' => 'Nama lengkap wajib diisi.',
             'no_wa.required' => 'Nomor WhatsApp wajib diisi.',
+            'no_wa.regex' => 'Nomor WhatsApp belum benar. Contoh: 0812-3456-7890.',
             'jenis_sepeda.required' => 'Jenis atau merek sepeda wajib diisi.',
             'tanggal_booking.after_or_equal' => 'Tanggal antar minimal hari ini.',
             'keluhan.required' => 'Keluhan sepeda wajib diisi.',
         ]);
 
         do {
-            $kodeServis = 'SV-' . strtoupper(Str::random(5));
+            $kodeServis = 'SV-'.strtoupper(Str::random(5));
         } while (Service::where('kode_servis', $kodeServis)->exists());
 
         $service = Service::create([
@@ -62,6 +64,6 @@ class ServisController extends Controller
         return redirect()
             ->route('servis.index')
             ->with('booked_service_kode', $service->kode_servis)
-            ->with('success', 'Permintaan servis berhasil dikirim dengan kode ' . $service->kode_servis . '.');
+            ->with('success', 'Permintaan servis berhasil dikirim dengan kode '.$service->kode_servis.'.');
     }
 }

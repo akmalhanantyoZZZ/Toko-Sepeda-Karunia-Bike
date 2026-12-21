@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Rental;
 use App\Models\Service;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -88,7 +89,7 @@ class AkunController extends Controller
     public function updateNoWa(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'no_wa' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 \-]{8,}$/'],
+            'no_wa' => ['required', 'string', 'max:20', 'regex:'.User::POLA_NO_WA],
         ], [
             'no_wa.required' => 'Nomor WhatsApp wajib diisi.',
             'no_wa.max' => 'Nomor WhatsApp terlalu panjang.',

@@ -164,7 +164,7 @@ class KeranjangController extends Controller
         }
 
         $validated = $request->validate([
-            'no_wa' => ['required', 'string', 'max:20'],
+            'no_wa' => ['required', 'string', 'max:20', 'regex:'.User::POLA_NO_WA],
             'delivery' => ['required', 'in:pickup,ship'],
             'courier' => ['required_if:delivery,ship', 'nullable', 'in:kurir_toko,jne,jnt'],
             'kota' => ['nullable', 'string', 'max:100'],
@@ -174,6 +174,7 @@ class KeranjangController extends Controller
             'catatan' => ['nullable', 'string', 'max:500'],
         ], [
             'no_wa.required' => 'Nomor WhatsApp wajib diisi untuk konfirmasi pesanan.',
+            'no_wa.regex' => 'Nomor WhatsApp belum benar. Contoh: 0812-3456-7890.',
             'alamat_jalan.required_if' => 'Alamat lengkap wajib diisi untuk pengiriman.',
         ]);
 

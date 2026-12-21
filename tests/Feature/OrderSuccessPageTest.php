@@ -40,6 +40,22 @@ class OrderSuccessPageTest extends TestCase
             ->assertDontSee('Total yang Harus Dibayar');
     }
 
+    public function test_cancelled_order_is_not_called_successful(): void
+    {
+        $order = $this->createOrder(['status_pesanan' => 'dibatalkan']);
+        $this->actingAs($order->user);
+
+        $this->get(route('checkout.berhasil', $order->kode_order))
+            ->assertSee(['Pesanan Dibatalkan', 'Total Pesanan'])
+            ->assertDontSeeText(['Berhasil', 'Total yang Harus Dibayar']);
+
+        $order->update(['status_pembayaran' => 'lunas']);
+
+        $this->get(route('checkout.berhasil', $order->kode_order))
+            ->assertSee(['Pesanan Dibatalkan', 'Total Dibayar'])
+            ->assertDontSeeText('Berhasil');
+    }
+
     public function test_guest_must_sign_in_to_open_success_pages(): void
     {
         $order = $this->createOrder();

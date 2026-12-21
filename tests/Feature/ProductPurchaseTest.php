@@ -116,6 +116,17 @@ class ProductPurchaseTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false);
     }
 
+    public function test_rent_link_opens_the_rental_form_with_the_same_bike(): void
+    {
+        $sewa = ['is_sewa' => true, 'harga_sewa_per_hari' => 50000, 'stok_sewa' => 1];
+        $product = $this->createProduct(['nama_produk' => 'Pacific Noris 2', ...$sewa]);
+        $this->createProduct(['nama_produk' => 'Polygon Xtrada 7', 'created_at' => now()->addMinute(), ...$sewa]);
+        $url = route('sewa.index', ['produk' => $product->id]);
+
+        $this->get(route('produk.detail', $product))->assertSee('href="'.$url.'"', false);
+        $this->get($url)->assertViewHas('selectedBike', fn (Product $terpilih): bool => $terpilih->is($product));
+    }
+
     public function test_specification_written_by_admin_replaces_the_default_row(): void
     {
         $product = $this->createProduct(['spesifikasi' => 'berat: 245 gram']);
