@@ -54,6 +54,14 @@
           <dd>{{ $sewa['jadwal_sewa'] }}</dd>
         </div>
         <div>
+          <dt>Metode Pembayaran</dt>
+          <dd>{{ $sewa['metode_pembayaran'] }}</dd>
+        </div>
+        <div>
+          <dt>Status Pembayaran</dt>
+          <dd>{{ $sewa['status_pembayaran'] }}</dd>
+        </div>
+        <div>
           <dt>Total</dt>
           <dd><span class="text-lg font-semibold tabular-nums text-primary">Rp {{ number_format($sewa['total'], 0, ',', '.') }}</span></dd>
         </div>

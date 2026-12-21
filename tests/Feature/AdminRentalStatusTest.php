@@ -78,6 +78,20 @@ class AdminRentalStatusTest extends TestCase
             ->assertSee('https://wa.me/6285700001111', false);
     }
 
+    public function test_rental_detail_shows_the_payment(): void
+    {
+        $rental = $this->createRental(['metode_pembayaran' => 'Bayar di Toko']);
+        $url = route('admin.pesanan-sewa.show', $rental->kode_sewa);
+
+        $this->actingAs($this->createUser('admin'))
+            ->get($url)
+            ->assertSeeInOrder(['Metode Pembayaran', 'Bayar di Toko', 'Status Pembayaran', 'Belum Bayar']);
+
+        $rental->update(['status_pembayaran' => 'lunas']);
+
+        $this->get($url)->assertSeeInOrder(['Status Pembayaran', 'Lunas']);
+    }
+
     public function test_rental_list_shows_stored_rentals(): void
     {
         $this->createRental();

@@ -65,7 +65,7 @@
             <td style="min-width:140px;white-space:normal">{{ $item->items->map(fn ($barang) => $barang->product->nama_produk.' (x'.$barang->qty.')')->implode(', ') ?: '-' }}</td>
             <td class="admin-product-price">
               <div>Rp {{ number_format($item->total_harga, 0, ',', '.') }}</div>
-              <span class="payment-status payment-status--{{ $item->status_pembayaran }}">{{ ['lunas' => 'Lunas', 'menunggu' => 'Belum Bayar', 'kedaluwarsa' => 'Kedaluwarsa'][$item->status_pembayaran] }}</span>
+              <span class="payment-status payment-status--{{ $item->status_pembayaran }}">{{ \App\Models\Order::LABEL_PEMBAYARAN[$item->status_pembayaran] }}</span>
             </td>
             <td>
               <span class="payment-status payment-status--{{ $warnaStatus[$item->status_pesanan] ?? 'menunggu' }}">{{ $labelStatus[$item->status_pesanan] }}</span>

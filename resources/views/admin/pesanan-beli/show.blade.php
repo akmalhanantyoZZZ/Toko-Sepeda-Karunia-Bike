@@ -42,6 +42,18 @@
             <dt>Alamat Pengiriman</dt>
             <dd>{{ $pesanan['alamat_pengiriman'] }}</dd>
           </div>
+          <div>
+            <dt>Metode Pembayaran</dt>
+            <dd>{{ $pesanan['metode_pembayaran'] }}</dd>
+          </div>
+          <div>
+            <dt>Status Pembayaran</dt>
+            <dd>{{ $pesanan['status_pembayaran'] }}</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt>Catatan Pelanggan</dt>
+            <dd class="whitespace-pre-line break-words">{{ $pesanan['catatan'] }}</dd>
+          </div>
         </dl>
       </section>
 

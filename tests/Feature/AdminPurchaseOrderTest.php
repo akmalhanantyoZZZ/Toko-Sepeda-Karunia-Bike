@@ -85,6 +85,23 @@ class AdminPurchaseOrderTest extends TestCase
             ->assertDontSee('Polygon Xtrada 7 2026');
     }
 
+    public function test_order_detail_shows_the_payment_and_the_customer_note(): void
+    {
+        $order = $this->createOrder('BL-ASLI1', 'Budi Santoso', [
+            'metode_pembayaran' => 'Bayar Saat Kurir Datang',
+            'catatan' => 'Tolong dirakit <b>dulu</b>',
+        ]);
+        $url = route('admin.pesanan-beli.show', 'BL-ASLI1');
+
+        $this->actingAs($this->createUser('Owner Toko', 'admin'))
+            ->get($url)
+            ->assertSeeInOrder(['Metode Pembayaran', 'Bayar Saat Kurir Datang', 'Status Pembayaran', 'Belum Bayar', 'Catatan Pelanggan', 'Tolong dirakit <b>dulu</b>']);
+
+        $order->update(['status_pembayaran' => 'lunas', 'catatan' => null]);
+
+        $this->get($url)->assertSeeInOrder(['Status Pembayaran', 'Lunas', 'Catatan Pelanggan', 'Tidak ada catatan']);
+    }
+
     public function test_unknown_order_code_is_not_found(): void
     {
         $this->actingAs($this->createUser('Owner Toko', 'admin'))

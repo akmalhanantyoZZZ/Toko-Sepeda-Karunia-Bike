@@ -63,7 +63,7 @@
             <td>{{ $item->jadwal() }}</td>
             <td class="admin-product-price">Rp {{ number_format($item->total_harga, 0, ',', '.') }}</td>
             <td>
-              <span class="payment-status payment-status--{{ $item->status_pembayaran }}">{{ ['lunas' => 'Lunas', 'menunggu' => 'Belum Bayar', 'kedaluwarsa' => 'Kedaluwarsa'][$item->status_pembayaran] }}</span>
+              <span class="payment-status payment-status--{{ $item->status_pembayaran }}">{{ \App\Models\Order::LABEL_PEMBAYARAN[$item->status_pembayaran] }}</span>
             </td>
             <td>
               <span class="payment-status payment-status--{{ $warnaStatus[$item->status_sewa] ?? 'menunggu' }}">{{ $labelStatus[$item->status_sewa] }}</span>

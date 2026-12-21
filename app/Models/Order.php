@@ -18,6 +18,17 @@ class Order extends Model
     ];
 
     /**
+     * Dipakai juga untuk pesanan sewa.
+     *
+     * @var array<string, string>
+     */
+    public const LABEL_PEMBAYARAN = [
+        'menunggu' => 'Belum Bayar',
+        'lunas' => 'Lunas',
+        'kedaluwarsa' => 'Kedaluwarsa',
+    ];
+
+    /**
      * Metode yang dibayar langsung ke toko atau kurir, beserta metode pengiriman yang boleh memakainya.
      *
      * @var array<string, string>

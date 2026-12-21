@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\Rental;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -59,6 +60,8 @@ class PesananSewaController extends Controller
             'jadwal_sewa' => $rental->jadwal(),
             'total' => $rental->total_harga,
             'status_sewa' => Rental::LABEL_STATUS[$rental->status_sewa],
+            'metode_pembayaran' => $rental->metode_pembayaran ?: '-',
+            'status_pembayaran' => Order::LABEL_PEMBAYARAN[$rental->status_pembayaran],
             'catatan_admin' => (string) $rental->catatan_admin,
         ];
 

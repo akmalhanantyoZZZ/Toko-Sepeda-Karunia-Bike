@@ -70,6 +70,9 @@ class PesananBeliController extends Controller
             'alamat_pengiriman' => $order->alamat_pengiriman ?: '-',
             'status_pesanan' => Order::LABEL_STATUS[$order->status_pesanan],
             'nomor_resi' => (string) $order->nomor_resi,
+            'metode_pembayaran' => $order->metode_pembayaran,
+            'status_pembayaran' => Order::LABEL_PEMBAYARAN[$order->status_pembayaran],
+            'catatan' => $order->catatan ?: 'Tidak ada catatan',
             'items' => $order->items->map(fn (OrderItem $item): array => [
                 'nama' => "{$item->product->nama_produk} (x{$item->qty})",
                 'harga' => $item->harga_satuan * $item->qty,
