@@ -44,5 +44,8 @@ class DatabaseSeeder extends Seeder
             'harga_sewa_per_hari' => 75000,
             'stok_sewa' => 3,
         ]);
+
+        // 4. Contoh Produk Aksesori
+        $this->call(AksesoriSeeder::class);
     }
 }
