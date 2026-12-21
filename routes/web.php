@@ -42,7 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/akun-saya', [AkunController::class, 'index'])->name('akun.index');
     Route::put('/akun-saya/no-wa', [AkunController::class, 'updateNoWa'])->name('akun.update-no-wa');
 
-    // Simulasi pembayaran QRIS, virtual account, dan e-wallet
+    // Pembayaran QRIS, virtual account, dan e-wallet
     Route::get('/pembayaran/{kode}', [PelangganPembayaranController::class, 'show'])->name('pembayaran.show');
     Route::post('/pembayaran/{kode}', [PelangganPembayaranController::class, 'bayar'])->name('pembayaran.bayar');
 });

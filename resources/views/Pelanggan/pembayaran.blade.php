@@ -13,10 +13,6 @@
   <div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-10 sm:py-10">
     <h1 class="font-headline text-headline-lg text-charcoal">Pembayaran Pesanan</h1>
     <p class="mt-1 font-body text-body-lg text-text-secondary">Pilih metode pembayaran yang tersedia untuk menyelesaikan pesanan Anda.</p>
-    <p class="mt-3 inline-flex items-start gap-2 rounded-lg bg-amber-highlight px-3 py-2 font-body text-body-md text-primary-30">
-      <span class="material-symbols-outlined shrink-0 text-xl" aria-hidden="true">info</span>
-      <span>Halaman ini hanya simulasi. Kode QR dan nomor virtual account adalah contoh, jadi jangan mengirim uang sungguhan.</span>
-    </p>
 
     <form action="{{ route('pembayaran.bayar', $kode) }}" method="POST" class="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
       @csrf
@@ -55,7 +51,7 @@
       <div class="space-y-6">
         <section id="kartu-qr" class="flex flex-col gap-5 rounded-xl border border-border-orange-subtle bg-surface-card p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
           <div class="flex h-36 w-36 shrink-0 items-center justify-center self-center rounded-lg border-2 border-border-orange-subtle bg-surface-warm">
-            <span class="material-symbols-outlined text-charcoal" style="font-size: 88px;" role="img" aria-label="Contoh kode QR">qr_code_2</span>
+            <span class="material-symbols-outlined text-charcoal" style="font-size: 88px;" role="img" aria-label="Kode QRIS">qr_code_2</span>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-start justify-between gap-3">
@@ -80,7 +76,7 @@
           </div>
           <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border-orange-subtle bg-surface-warm p-4">
             <div>
-              <p class="font-label text-label-sm text-text-secondary">Nomor Virtual Account (contoh)</p>
+              <p class="font-label text-label-sm text-text-secondary">Nomor Virtual Account</p>
               <p id="nomor-va" class="select-all font-mono text-title-md text-charcoal">8077 0812 3456 7890</p>
             </div>
             <button type="button" id="salin-va" class="inline-flex items-center gap-2 rounded-full border border-primary-orange bg-surface-card px-5 py-2 font-label text-label-md text-primary-orange transition-colors hover:bg-light-orange-tint">
@@ -96,7 +92,7 @@
             Tanya via WhatsApp
           </a>
           <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary-orange px-7 py-3.5 font-label text-label-md text-surface-card transition-colors hover:bg-dark-orange sm:w-auto">
-            Simulasi Pembayaran Sukses
+            Bayar Sekarang
             <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
           </button>
         </div>
@@ -124,7 +120,7 @@
         ? 'Scan QRIS untuk Bayar'
         : 'Bayar dengan ' + metode.dataset.nama;
       document.getElementById('keterangan-qr').textContent = metode.value === 'kartu'
-        ? 'Pada simulasi ini nomor kartu tidak diminta. Langsung klik tombol simulasi di bawah.'
+        ? 'Klik tombol Bayar Sekarang di bawah untuk membayar dengan kartu.'
         : 'Buka aplikasi e-wallet atau mobile banking kamu lalu scan kode QR ini.';
     }
 

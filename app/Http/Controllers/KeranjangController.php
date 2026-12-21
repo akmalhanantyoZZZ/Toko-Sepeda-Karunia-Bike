@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class KeranjangController extends Controller
 {
@@ -169,7 +170,7 @@ class KeranjangController extends Controller
             'kota' => ['nullable', 'string', 'max:100'],
             'kecamatan' => ['nullable', 'string', 'max:100'],
             'alamat_jalan' => ['required_if:delivery,ship', 'nullable', 'string', 'max:500'],
-            'metode_pembayaran' => ['required', 'in:QRIS,Transfer Bank BCA,Bayar di Toko'],
+            'metode_pembayaran' => ['required', 'string'],
             'catatan' => ['nullable', 'string', 'max:500'],
         ], [
             'no_wa.required' => 'Nomor WhatsApp wajib diisi untuk konfirmasi pesanan.',
@@ -179,6 +180,12 @@ class KeranjangController extends Controller
         $metodePengiriman = $validated['delivery'] === 'pickup'
             ? 'ambil_toko'
             : ($validated['courier'] ?? 'kurir_toko');
+
+        $request->validate([
+            'metode_pembayaran' => [Rule::in(Order::metodePembayaranUntuk($metodePengiriman))],
+        ], [
+            'metode_pembayaran.in' => 'Metode pembayaran ini tidak tersedia untuk pengiriman yang dipilih.',
+        ]);
 
         $ongkir = $this->tarifOngkir[$metodePengiriman] ?? 0;
 

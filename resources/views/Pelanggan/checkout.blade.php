@@ -257,11 +257,19 @@ globalThis.tailwind.config = {
                   </div>
                 </label>
 
-                <label data-payment-card class="flex items-center gap-2.5 p-3.5 rounded-md border border-outline-subtle bg-surface-card hover:border-primary-orange cursor-pointer transition-colors">
+                <label data-payment-card data-khusus="{{ \App\Models\Order::BAYAR_LANGSUNG['Bayar di Toko'] }}" class="hidden flex items-center gap-2.5 p-3.5 rounded-md border border-outline-subtle bg-surface-card hover:border-primary-orange cursor-pointer transition-colors">
                   <input type="radio" name="metode_pembayaran" value="Bayar di Toko" {{ $defaultPayment === 'Bayar di Toko' ? 'checked' : '' }} onchange="updatePaymentCard()" class="text-primary-orange focus:ring-primary-orange shrink-0">
                   <div>
                     <span class="font-label text-label-md text-charcoal block">Bayar di Toko</span>
                     <span class="font-label text-label-sm text-text-secondary block">Tunai / Kartu Debit</span>
+                  </div>
+                </label>
+
+                <label data-payment-card data-khusus="{{ \App\Models\Order::BAYAR_LANGSUNG['Bayar Saat Kurir Datang'] }}" class="hidden flex items-center gap-2.5 p-3.5 rounded-md border border-outline-subtle bg-surface-card hover:border-primary-orange cursor-pointer transition-colors">
+                  <input type="radio" name="metode_pembayaran" value="Bayar Saat Kurir Datang" {{ $defaultPayment === 'Bayar Saat Kurir Datang' ? 'checked' : '' }} onchange="updatePaymentCard()" class="text-primary-orange focus:ring-primary-orange shrink-0">
+                  <div>
+                    <span class="font-label text-label-md text-charcoal block">Bayar Saat Kurir Datang</span>
+                    <span class="font-label text-label-sm text-text-secondary block">Tunai ke Kurir Toko</span>
                   </div>
                 </label>
               </div>
@@ -304,7 +312,7 @@ globalThis.tailwind.config = {
             <span class="font-title text-title-lg text-charcoal">Total Bayar</span>
             <span id="checkout-total" class="font-headline text-headline-md text-light-primary tabular-nums">Rp {{ number_format($subtotal + 15000, 0, ',', '.') }}</span>
           </div>
-          <button type="submit" class="block w-full text-center py-4 px-6 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-lg shadow-md transition-colors">
+          <button id="checkout-submit" type="submit" class="block w-full text-center py-4 px-6 rounded-full bg-primary-orange hover:bg-dark-orange text-surface-card font-label text-label-lg shadow-md transition-colors">
             Bayar Sekarang
           </button>
         </aside>
@@ -364,6 +372,7 @@ globalThis.tailwind.config = {
         pickupCard.classList.add('border', 'border-outline-subtle', 'bg-surface-card');
         shippingDetails.classList.remove('hidden');
       }
+      updatePaymentOptions();
       renderSummary();
     }
 
@@ -378,7 +387,25 @@ globalThis.tailwind.config = {
           card.classList.add('border', 'border-outline-subtle', 'bg-surface-card');
         }
       });
+      updatePaymentOptions();
       renderSummary();
+    }
+
+    // Bayar di Toko hanya untuk ambil di toko, Bayar Saat Kurir Datang hanya untuk Kurir Toko.
+    function updatePaymentOptions() {
+      const mode = document.querySelector('input[name="delivery"]:checked').value;
+      const pengiriman = mode === 'pickup' ? 'ambil_toko' : document.querySelector('input[name="courier"]:checked').value;
+
+      document.querySelectorAll('[data-khusus]').forEach(card => {
+        const input = card.querySelector('input[name="metode_pembayaran"]');
+        const tersedia = card.dataset.khusus === pengiriman;
+        card.classList.toggle('hidden', !tersedia);
+        input.disabled = !tersedia;
+        if (!tersedia && input.checked) {
+          document.querySelector('input[name="metode_pembayaran"][value="QRIS"]').checked = true;
+        }
+      });
+      updatePaymentCard();
     }
 
     function updatePaymentCard() {
@@ -392,6 +419,9 @@ globalThis.tailwind.config = {
           card.classList.add('border', 'border-outline-subtle', 'bg-surface-card');
         }
       });
+
+      const bayarLangsung = document.querySelector('input[name="metode_pembayaran"]:checked').closest('[data-khusus]');
+      document.getElementById('checkout-submit').textContent = bayarLangsung ? 'Buat Pesanan' : 'Bayar Sekarang';
     }
 
     function renderSummary() {
@@ -441,7 +471,6 @@ globalThis.tailwind.config = {
     document.addEventListener('DOMContentLoaded', () => {
       updateDeliveryMode();
       updateCourier();
-      updatePaymentCard();
     });
   </script>
 </body>

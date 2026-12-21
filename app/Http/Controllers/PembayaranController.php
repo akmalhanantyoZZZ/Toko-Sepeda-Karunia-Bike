@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
- * Simulasi pembayaran: tidak terhubung ke bank atau e-wallet, jadi tidak ada uang yang berpindah.
+ * Belum terhubung ke bank atau e-wallet: pesanan langsung dicatat lunas saat pelanggan menekan tombol bayar.
  */
 class PembayaranController extends Controller
 {
@@ -82,7 +82,7 @@ class PembayaranController extends Controller
 
     private function keHalamanHasil(Order|Rental $transaksi): RedirectResponse
     {
-        if ($transaksi->status_pembayaran !== 'lunas' && $transaksi->metode_pembayaran !== 'Bayar di Toko') {
+        if ($transaksi->status_pembayaran !== 'lunas' && ! isset(Order::BAYAR_LANGSUNG[$transaksi->metode_pembayaran])) {
             return redirect()->route('cek-status', ['kode' => $transaksi->kode_order ?? $transaksi->kode_sewa]);
         }
 

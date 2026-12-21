@@ -48,14 +48,76 @@ class CustomerPaymentTest extends TestCase
         $this->get(route('checkout.berhasil', $order->kode_order))->assertDontSee('Bayar Sekarang');
     }
 
-    public function test_payment_page_shows_the_bill_and_says_it_is_a_simulation(): void
+    #[DataProvider('kombinasiPembayaran')]
+    public function test_payment_choices_follow_the_delivery_method(string $pengiriman, string $metode, bool $diterima): void
+    {
+        $response = $this->checkout($metode, $pengiriman);
+
+        $diterima
+            ? $response->assertSessionHasNoErrors()
+            : $response->assertSessionHasErrors(['metode_pembayaran' => 'Metode pembayaran ini tidak tersedia untuk pengiriman yang dipilih.']);
+        $this->assertSame($diterima ? 1 : 0, Order::query()->count());
+        $this->assertSame($diterima ? 1 : 2, $this->product->refresh()->stok);
+    }
+
+    /**
+     * @return array<string, array{string, string, bool}>
+     */
+    public static function kombinasiPembayaran(): array
+    {
+        return [
+            'ambil di toko, bayar di toko' => ['ambil_toko', 'Bayar di Toko', true],
+            'ambil di toko, bayar ke kurir' => ['ambil_toko', 'Bayar Saat Kurir Datang', false],
+            'kurir toko, bayar ke kurir' => ['kurir_toko', 'Bayar Saat Kurir Datang', true],
+            'kurir toko, bayar di toko' => ['kurir_toko', 'Bayar di Toko', false],
+            'kurir toko, QRIS' => ['kurir_toko', 'QRIS', true],
+            'JNE, transfer' => ['jne', 'Transfer Bank BCA', true],
+            'JNE, bayar ke kurir' => ['jne', 'Bayar Saat Kurir Datang', false],
+            'JNT, bayar di toko' => ['jnt', 'Bayar di Toko', false],
+        ];
+    }
+
+    public function test_order_paid_to_the_courier_is_stored_from_checkout_until_finished(): void
+    {
+        $response = $this->checkout('Bayar Saat Kurir Datang', 'kurir_toko');
+        $order = Order::query()->sole();
+
+        $response->assertRedirectToRoute('checkout.berhasil', $order->kode_order);
+        $this->get(route('pembayaran.show', $order->kode_order))->assertRedirectToRoute('checkout.berhasil', $order->kode_order);
+        $this->get(route('checkout.berhasil', $order->kode_order))
+            ->assertSee(['Pesanan Berhasil Dibuat', 'Bayar Saat Kurir Datang'])
+            ->assertDontSee('Bayar Sekarang');
+        $this->assertSame('menunggu', $order->status_pembayaran);
+        $this->assertSame(5015000, (int) $order->total_harga);
+
+        $admin = $this->createUser('admin@example.test');
+        $admin->forceFill(['role' => 'admin'])->save();
+        $this->actingAs($admin);
+        $this->get(route('admin.pembayaran.index'))->assertSee([$order->kode_order, 'Bayar Saat Kurir Datang']);
+        $this->put(route('admin.pesanan-beli.update-status', $order->kode_order), ['status_pesanan' => 'Dikirim']);
+        $this->assertSame('dikirim', $order->refresh()->status_pesanan);
+        $this->put(route('admin.pembayaran.update-status', $order->kode_order), ['status_pembayaran' => 'lunas']);
+        $this->put(route('admin.pesanan-beli.update-status', $order->kode_order), ['status_pesanan' => 'Selesai']);
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'metode_pembayaran' => 'Bayar Saat Kurir Datang',
+            'status_pembayaran' => 'lunas',
+            'status_pesanan' => 'selesai',
+        ]);
+        $this->assertNotNull($order->refresh()->waktu_bayar);
+    }
+
+    public function test_payment_page_shows_the_bill_and_the_chosen_method(): void
     {
         $order = $this->createOrder(['metode_pembayaran' => 'Transfer Bank BCA']);
 
         $this->actingAs($this->customer)
             ->get(route('pembayaran.show', $order->kode_order))
             ->assertOk()
-            ->assertSee(['Rp 5.000.000', 'BL-TES01', 'Halaman ini hanya simulasi.', 'Virtual Account', 'Simulasi Pembayaran Sukses'])
+            ->assertSee(['Rp 5.000.000', 'BL-TES01', 'Virtual Account', 'Bayar Sekarang'])
+            ->assertDontSee('simulasi')
+            ->assertDontSee('Simulasi')
             ->assertSeeInOrder(['value="va"', 'checked', 'value="gopay"'], false);
     }
 
@@ -168,13 +230,15 @@ class CustomerPaymentTest extends TestCase
         $this->assertSame('menunggu', $order->refresh()->status_pembayaran);
     }
 
-    private function checkout(string $metode): TestResponse
+    private function checkout(string $metode, string $pengiriman = 'ambil_toko'): TestResponse
     {
         $this->actingAs($this->customer)->post(route('keranjang.tambah', $this->product));
 
         return $this->post(route('keranjang.checkout'), [
             'no_wa' => '081234567890',
-            'delivery' => 'pickup',
+            ...($pengiriman === 'ambil_toko'
+                ? ['delivery' => 'pickup']
+                : ['delivery' => 'ship', 'courier' => $pengiriman, 'alamat_jalan' => 'Jl. Kenanga No. 5']),
             'metode_pembayaran' => $metode,
         ]);
     }
