@@ -125,6 +125,36 @@ class AdminPurchaseOrderTest extends TestCase
         $this->post(route('cek-status.search'), $pencarian)->assertSeeInOrder(['Nomor Resi', 'KURIR-PWT-012']);
     }
 
+    public function test_finishing_marks_a_waiting_payment_as_paid(): void
+    {
+        $this->freezeSecond();
+        $transaksi = $this->createOrder('BL-ASLI1', 'Budi Santoso');
+        $this->actingAs($this->createUser('Owner Toko', 'admin'));
+
+        $this->put(route('admin.pesanan-beli.update-status', 'BL-ASLI1'), ['status_pesanan' => 'Dikirim']);
+        $this->assertSame('menunggu', $transaksi->refresh()->status_pembayaran);
+
+        $this->put(route('admin.pesanan-beli.update-status', 'BL-ASLI1'), ['status_pesanan' => 'Selesai'])
+            ->assertSessionHas('success', fn (string $pesan): bool => str_contains($pesan, 'ditandai lunas'));
+
+        $transaksi->refresh();
+        $this->assertSame('selesai', $transaksi->status_pesanan);
+        $this->assertSame('lunas', $transaksi->status_pembayaran);
+        $this->assertSame(now()->toDateTimeString(), (string) $transaksi->waktu_bayar);
+    }
+
+    public function test_finishing_keeps_the_time_of_an_earlier_payment(): void
+    {
+        $transaksi = $this->createOrder('BL-ASLI1', 'Budi Santoso');
+        $transaksi->update(['status_pembayaran' => 'lunas', 'waktu_bayar' => '2026-12-01 09:00:00']);
+
+        $this->actingAs($this->createUser('Owner Toko', 'admin'))
+            ->put(route('admin.pesanan-beli.update-status', 'BL-ASLI1'), ['status_pesanan' => 'Selesai'])
+            ->assertSessionHas('success', fn (string $pesan): bool => ! str_contains($pesan, 'ditandai lunas'));
+
+        $this->assertSame('2026-12-01 09:00:00', (string) $transaksi->refresh()->waktu_bayar);
+    }
+
     public function test_unknown_order_status_is_rejected(): void
     {
         $order = $this->createOrder('BL-ASLI1', 'Budi Santoso');

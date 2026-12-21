@@ -117,7 +117,11 @@ class PesananSewaController extends Controller
                 $product->decrement('stok_sewa');
             }
 
-            $rental->update(['status_sewa' => $statusBaru, 'catatan_admin' => $catatanAdmin]);
+            $perubahan = ['status_sewa' => $statusBaru, 'catatan_admin' => $catatanAdmin];
+            if ($statusBaru === 'selesai' && $rental->status_pembayaran === 'menunggu') {
+                $perubahan += ['status_pembayaran' => 'lunas', 'waktu_bayar' => now()];
+            }
+            $rental->update($perubahan);
 
             return $rental;
         });
@@ -128,6 +132,7 @@ class PesananSewaController extends Controller
 
         return redirect()
             ->route('admin.pesanan-sewa.show', ['kode' => $rental->kode_sewa])
-            ->with('success', "Status sewa {$rental->kode_sewa} berhasil disimpan.");
+            ->with('success', "Status sewa {$rental->kode_sewa} berhasil disimpan."
+                .($rental->wasChanged('status_pembayaran') ? ' Pembayarannya ikut ditandai lunas.' : ''));
     }
 }

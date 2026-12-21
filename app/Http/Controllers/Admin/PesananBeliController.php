@@ -103,7 +103,7 @@ class PesananBeliController extends Controller
         $statusBaru = array_search($validated['status_pesanan'], Order::LABEL_STATUS, true);
         $nomorResi = $validated['nomor_resi'] ?? null;
 
-        $tersimpan = DB::transaction(function () use ($kode, $statusBaru, $nomorResi): bool {
+        $order = DB::transaction(function () use ($kode, $statusBaru, $nomorResi): ?Order {
             $order = Order::query()->with('items')->where('kode_order', $kode)->lockForUpdate()->firstOrFail();
 
             $sudahBatal = $order->status_pesanan === 'dibatalkan';
@@ -113,7 +113,7 @@ class PesananBeliController extends Controller
                 $products = Product::query()->whereKey($order->items->pluck('product_id'))->lockForUpdate()->get()->keyBy('id');
 
                 if ($sudahBatal && $order->items->contains(fn (OrderItem $item): bool => $products[$item->product_id]->stok < $item->qty)) {
-                    return false;
+                    return null;
                 }
 
                 foreach ($order->items as $item) {
@@ -121,15 +121,22 @@ class PesananBeliController extends Controller
                 }
             }
 
-            return $order->update(['status_pesanan' => $statusBaru, 'nomor_resi' => $nomorResi]);
+            $perubahan = ['status_pesanan' => $statusBaru, 'nomor_resi' => $nomorResi];
+            if ($statusBaru === 'selesai' && $order->status_pembayaran === 'menunggu') {
+                $perubahan += ['status_pembayaran' => 'lunas', 'waktu_bayar' => now()];
+            }
+            $order->update($perubahan);
+
+            return $order;
         });
 
-        if (! $tersimpan) {
+        if (! $order) {
             return back()->with('error', 'Status tidak diubah karena stok barangnya sudah tidak cukup untuk mengaktifkan pesanan ini lagi.');
         }
 
         return redirect()
             ->route('admin.pesanan-beli.show', ['kode' => $kode])
-            ->with('success', "Status pesanan {$kode} berhasil disimpan.");
+            ->with('success', "Status pesanan {$kode} berhasil disimpan."
+                .($order->wasChanged('status_pembayaran') ? ' Pembayarannya ikut ditandai lunas.' : ''));
     }
 }

@@ -169,6 +169,36 @@ class AdminRentalStatusTest extends TestCase
             ->assertSee('KTP asli dititipkan');
     }
 
+    public function test_finishing_marks_a_waiting_payment_as_paid(): void
+    {
+        $this->freezeSecond();
+        $transaksi = $this->createRental();
+        $this->actingAs($this->createUser('admin'));
+
+        $this->put(route('admin.pesanan-sewa.update-status', 'SW-TES01'), ['status_sewa' => 'Sedang Disewa']);
+        $this->assertSame('menunggu', $transaksi->refresh()->status_pembayaran);
+
+        $this->put(route('admin.pesanan-sewa.update-status', 'SW-TES01'), ['status_sewa' => 'Selesai'])
+            ->assertSessionHas('success', fn (string $pesan): bool => str_contains($pesan, 'ditandai lunas'));
+
+        $transaksi->refresh();
+        $this->assertSame('selesai', $transaksi->status_sewa);
+        $this->assertSame('lunas', $transaksi->status_pembayaran);
+        $this->assertSame(now()->toDateTimeString(), (string) $transaksi->waktu_bayar);
+    }
+
+    public function test_finishing_keeps_the_time_of_an_earlier_payment(): void
+    {
+        $transaksi = $this->createRental();
+        $transaksi->update(['status_pembayaran' => 'lunas', 'waktu_bayar' => '2026-12-01 09:00:00']);
+
+        $this->actingAs($this->createUser('admin'))
+            ->put(route('admin.pesanan-sewa.update-status', 'SW-TES01'), ['status_sewa' => 'Selesai'])
+            ->assertSessionHas('success', fn (string $pesan): bool => ! str_contains($pesan, 'ditandai lunas'));
+
+        $this->assertSame('2026-12-01 09:00:00', (string) $transaksi->refresh()->waktu_bayar);
+    }
+
     public function test_customer_cannot_update_rental_status(): void
     {
         $rental = $this->createRental();
